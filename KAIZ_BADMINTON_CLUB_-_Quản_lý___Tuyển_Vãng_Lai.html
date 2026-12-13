@@ -1,0 +1,3059 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KAIZ BADMINTON CLUB · Quản lý & Tuyển Vãng Lai</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            appBg: '#F7F6F2',
+            cardWhite: '#FFFFFF',
+            hairline: '#ECEAE4',
+            brandOrange: '#F36523',
+            brandOrangeHover: '#DC5313',
+            peachTint: '#FFF1EA',
+            darkPill: '#1C1C1E',
+            mutedText: '#71717A',
+          },
+          boxShadow: {
+            'card': '0 2px 12px rgba(28, 28, 30, 0.04)',
+            'float': '0 8px 24px rgba(28, 28, 30, 0.08)',
+            'orange': '0 6px 20px rgba(243, 101, 35, 0.28)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #F7F6F2;
+      color: #1C1C1E;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    @media (min-width: 640px) {
+      html, body {
+        background-color: #E6E4DD;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    /* KHUNG APP CHUẨN FLEXBOX CỘT CHO IPHONE & DESKTOP */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: #F7F6F2;
+    }
+    @media (min-width: 640px) {
+      #app-shell {
+        max-width: 480px;
+        height: 92dvh;
+        max-height: 880px;
+        border-radius: 28px;
+        border: 1px solid #D6D3CB;
+        box-shadow: 0 24px 60px rgba(28, 28, 30, 0.14);
+      }
+    }
+
+    /* HEADER TOP VỚI SAFE AREA */
+    .safe-top-header {
+      flex-shrink: 0;
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+
+    /* VÙNG NỘI DUNG CUỘN ĐỘC LẬP */
+    #main-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 24px;
+    }
+
+    /* THANH ĐIỀU HƯỚNG ĐÁY - TUYỆT ĐỐI KHÔNG POSITION FIXED */
+    #bottom-nav {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 40;
+      background-color: #FFFFFF;
+      border-top: 1px solid #F1F5F9;
+      padding-top: 8px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+
+    /* OVERLAY TOÀN MÀN HÌNH & ĐÁY NÚT HÀNH ĐỘNG */
+    .overlay-shell {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background-color: #F7F6F2;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-height: 100%;
+      overflow: hidden;
+    }
+    .safe-bottom-bar {
+      flex-shrink: 0;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #ECEAE4;
+      padding-top: 10px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+    .safe-modal-sheet {
+      padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .app-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .app-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(113, 113, 122, 0.22);
+      border-radius: 999px;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="select-none">
+
+  <!-- MOBILE-FIRST APP SHELL -->
+  <div id="app-shell">
+
+    <!-- TOAST NOTIFICATION AREA -->
+    <div id="toast-container" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-[400px] flex flex-col gap-2 items-center" style="margin-top: env(safe-area-inset-top);"></div>
+
+    <!-- MAIN SCROLLABLE VIEWPORT -->
+    <main id="main-viewport" class="app-scroll bg-[#F7F6F2]">
+      <!-- Rendered dynamically -->
+    </main>
+
+    <!-- BOTTOM 4-TAB NAVIGATION BAR (FLEX-SHRINK: 0, NO FIXED) -->
+    <nav id="bottom-nav" class="px-2 grid grid-cols-4 items-center">
+      <button onclick="switchTab('sessions')" data-tab="sessions" class="nav-btn flex flex-col items-center justify-center py-0.5 gap-1 text-[#F36523]">
+        <i data-lucide="flame" class="w-5 h-5 stroke-[2.2]"></i>
+        <span class="text-[11px] font-bold leading-none">Kèo sân</span>
+      </button>
+      <button onclick="switchTab('my-schedule')" data-tab="my-schedule" class="nav-btn flex flex-col items-center justify-center py-0.5 gap-1 text-[#71717A] relative">
+        <i data-lucide="calendar-check" class="w-5 h-5 stroke-[2]"></i>
+        <span class="text-[11px] font-medium leading-none">Lịch của tôi</span>
+        <span id="nav-schedule-dot" class="hidden absolute top-0 right-6 w-2 h-2 rounded-full bg-[#F36523]"></span>
+      </button>
+      <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn flex flex-col items-center justify-center py-0.5 gap-1 text-[#71717A] relative">
+        <i data-lucide="shield-check" class="w-5 h-5 stroke-[2]"></i>
+        <span class="text-[11px] font-medium leading-none">Quản lí Admin</span>
+        <span id="nav-admin-dot" class="hidden absolute top-0 right-6 w-2 h-2 rounded-full bg-[#16A34A]"></span>
+      </button>
+      <button onclick="switchTab('account')" data-tab="account" class="nav-btn flex flex-col items-center justify-center py-0.5 gap-1 text-[#71717A]">
+        <i data-lucide="user-circle" class="w-5 h-5 stroke-[2]"></i>
+        <span class="text-[11px] font-medium leading-none">Tài khoản</span>
+      </button>
+    </nav>
+
+    <!-- FULLSCREEN OVERLAY LAYER (Detail View, Direct Chat & 3-Step Create/Edit Wizard) -->
+    <div id="overlay-screen" class="hidden overlay-shell"></div>
+
+    <!-- BOTTOM SHEET MODAL LAYER -->
+    <div id="modal-backdrop" onclick="closeModal(event)" class="hidden absolute inset-0 z-[60] bg-black/45 backdrop-blur-[1px] flex items-end justify-center">
+      <div id="modal-sheet" onclick="event.stopPropagation()" class="w-full bg-white rounded-t-[26px] max-h-[88%] flex flex-col overflow-hidden shadow-2xl animate-slide-up safe-modal-sheet">
+        <!-- Modal content -->
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & DICTIONARIES
+    // =========================================================================
+    const STORAGE_KEY = 'kaiz_badminton_club_v2';
+
+    const POST_TYPES = {
+      'vang-lai': {
+        id: 'vang-lai',
+        label: 'Khách vãng lai',
+        subtitle: 'Thiếu người, cần khách lấp chỗ',
+        icon: 'zap',
+        badgeBg: 'bg-[#EBF2FF]',
+        badgeText: 'text-[#2563EB]',
+        iconBg: 'bg-[#2563EB]',
+        iconColor: 'text-white'
+      },
+      'ghep-cap': {
+        id: 'ghep-cap',
+        label: 'Ghép cặp',
+        subtitle: 'Tìm bạn ghép cặp đôi',
+        icon: 'users',
+        badgeBg: 'bg-[#F3E8FF]',
+        badgeText: 'text-[#7C3AED]',
+        iconBg: 'bg-[#F3E8FF]',
+        iconColor: 'text-[#7C3AED]'
+      },
+      'giao-luu': {
+        id: 'giao-luu',
+        label: 'Giao lưu',
+        subtitle: 'Buổi giao lưu mở',
+        icon: 'infinity',
+        badgeBg: 'bg-[#E6F7F4]',
+        badgeText: 'text-[#0D9488]',
+        iconBg: 'bg-[#E6F7F4]',
+        iconColor: 'text-[#0D9488]'
+      },
+      'pass-san': {
+        id: 'pass-san',
+        label: 'Pass sân',
+        subtitle: 'Pass lại sân đã đặt',
+        icon: 'tag',
+        badgeBg: 'bg-[#F1F5F9]',
+        badgeText: 'text-[#475569]',
+        iconBg: 'bg-[#F1F5F9]',
+        iconColor: 'text-[#475569]'
+      },
+      'tuyen-clb': {
+        id: 'tuyen-clb',
+        label: 'Tuyển CLB',
+        subtitle: 'Tuyển thành viên CLB',
+        icon: 'flag',
+        badgeBg: 'bg-[#FFE4E6]',
+        badgeText: 'text-[#E11D48]',
+        iconBg: 'bg-[#FFE4E6]',
+        iconColor: 'text-[#E11D48]'
+      }
+    };
+
+    const SKILL_LEVELS = [
+      { code: 'Mọi trình độ', fullName: 'Mọi trình độ', desc: 'Hoan nghênh tất cả anh em từ mới tập đến phong trào lâu năm.' },
+      { code: 'Newbie', fullName: 'Mới chơi', desc: 'Mới làm quen vợt, đang tập giao cầu và phông cầu cơ bản.' },
+      { code: 'Y', fullName: 'Yếu', desc: 'Đã biết luật và đánh qua lại được, di chuyển còn chậm.' },
+      { code: 'TBY', fullName: 'Trung bình yếu', desc: 'Biết cơ bản các kỹ thuật phông, bỏ nhỏ, đập cầu nhẹ.' },
+      { code: 'TB-', fullName: 'Trung bình trừ', desc: 'Đánh ổn định ở nhịp độ vừa phải, hiểu vị trí đứng đôi.' },
+      { code: 'TB', fullName: 'Trung bình', desc: 'Phong trào phổ biến: thủ cầu chắc, biết điều cầu và phối hợp đôi.' },
+      { code: 'TB+', fullName: 'Trung bình cộng', desc: 'Tốc độ cầu khá nhanh, có khả năng tấn công và phản tạt tốt.' },
+      { code: 'K', fullName: 'Khá', desc: 'Kỹ thuật toàn diện, di chuyển bộ pháp chuẩn, từng đánh giải phong trào.' },
+      { code: 'K+', fullName: 'Khá cộng', desc: 'Trình độ cao trong giới phong trào, lối đánh biến hóa, thể lực bền.' },
+      { code: 'Pro', fullName: 'Chuyên nghiệp / Bán chuyên', desc: 'Vận động viên năng khiếu, tuyển tỉnh hoặc HLV cầu lông.' }
+    ];
+
+    const COURT_SUGGESTIONS = [
+      { name: 'Sân cầu lông 15A Lê Lợi', address: '15A Lê Lợi, Phường Trà Vinh, Tỉnh Vĩnh Long · Sân 1 & 2' },
+      { name: 'CLB Cầu Lông An Bình 2', address: 'Đường An Bình, Phường An Bình, TP. Hồ Chí Minh · Sân 3 & 4' },
+      { name: 'Sân Cầu Lông Nguyên Phát', address: '218 Nguyễn Văn Lượng, Gò Vấp, TP. Hồ Chí Minh · Sân 5' },
+      { name: 'CLB Smash Arena Thủ Đức', address: '45 Hoàng Diệu 2, Thủ Đức, TP. Hồ Chí Minh · Sân 1, 2, 3' }
+    ];
+
+    const KAIZ_STANDARD_NOTE = `“KAIZ BADMINTON CLUB tuyển vãng lai giao lưu vui vẻ:\n- Chỉ 7–8 người/sân, sắp trình cân bằng, ưu tiên đánh đều 5–6 set/buổi.\n- Sử dụng cầu S90 & D45 chuẩn bền (1 cầu/set).\n- Anh em vui lòng đến đúng giờ khởi động (đi trễ quá 30p vui lòng báo trước Admin).”`;
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE (CLEAN INITIAL STATE - NO DEMO CLUTTER)
+    // =========================================================================
+    const DEFAULT_STATE = {
+      activeTab: 'sessions',
+      searchQuery: '',
+      filterType: 'all',
+      filterLevel: 'all',
+      adminSubTab: 'sessions-mgr', // 'sessions-mgr' | 'sets-mgr' | 'finance' | 'settings-backup'
+      selectedAdminSessionId: null,
+      allowMemberPost: false,
+      adminCredentials: {
+        username: 'admin',
+        password: '123456'
+      },
+      isAdminLoggedIn: false,
+      currentUser: null, // { id, name, phone, gender, level }
+      members: [],
+      sessions: [],      // Clean initial list!
+      savedSessionIds: [],
+      chats: {}          // { [sessionId]: [ { sender, text, time } ] }
+    };
+
+    let state = loadState();
+    let wizardState = createDefaultWizardState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_STATE, ...parsed };
+        }
+      } catch (err) {
+        console.warn('Lỗi đọc localStorage:', err);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('Bộ nhớ trình duyệt gần đầy, hãy giảm bớt ảnh đính kèm!', 'info');
+      }
+      updateNavIndicators();
+    }
+
+    function updateNavIndicators() {
+      const adminDot = document.getElementById('nav-admin-dot');
+      const scheduleDot = document.getElementById('nav-schedule-dot');
+      if (adminDot) {
+        adminDot.classList.toggle('hidden', !state.isAdminLoggedIn);
+      }
+      if (scheduleDot) {
+        const hasMyBookings = state.currentUser && state.sessions.some(s =>
+          (s.players || []).some(p => p.userId === state.currentUser.id || p.name.toLowerCase() === state.currentUser.name.toLowerCase())
+        );
+        scheduleDot.classList.toggle('hidden', !hasMyBookings);
+      }
+    }
+
+    // =========================================================================
+    // 3. TOAST & MODAL UTILITIES
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const iconName = type === 'success' ? 'check-circle-2' : 'info';
+      const iconColor = type === 'success' ? 'text-[#22C55E]' : 'text-[#F36523]';
+
+      el.className = 'bg-[#1C1C1E] text-white px-4 py-2.5 rounded-full shadow-float flex items-center gap-2 text-[13px] font-medium animate-fade-in border border-white/10';
+      el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      lucide.createIcons({ root: el });
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const sheet = document.getElementById('modal-sheet');
+      sheet.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      lucide.createIcons({ root: sheet });
+    }
+
+    function closeModal(e) {
+      if (e && e.target !== document.getElementById('modal-backdrop')) return;
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function forceCloseModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 4. OPTIONAL 1-CLICK SAMPLE CREATOR (SÂN 15A LÊ LỢI)
+    // =========================================================================
+    function createQuickSampleSession() {
+      const sample = {
+        id: 'ses-' + Date.now(),
+        type: 'vang-lai',
+        courtName: 'Sân cầu lông 15A Lê Lợi',
+        courtAddress: '15A Lê Lợi, Phường Trà Vinh, Tỉnh Vĩnh Long · Sân 1 & 2',
+        status: 'open',
+        scheduleMode: 'single',
+        dateLabel: 'NGÀY MAI',
+        dateFull: 'Ngày mai · 14/12/2026',
+        shifts: [{ start: '18:30', end: '20:30' }],
+        levels: ['Newbie', 'Y'],
+        playStyle: 'Đánh đôi',
+        priceType: 'paid',
+        malePrice: 44,
+        femalePrice: 40,
+        equalPrice: false,
+        slotsNeeded: 6,
+        shuttleInfo: 'Cầu S90 / D45 · 1 cầu/set · 5–6 set/buổi',
+        description: KAIZ_STANDARD_NOTE,
+        images: [],
+        hostName: 'KAIZ BADMINTON CLUB',
+        hostContact: '0909 151 515 (Zalo Admin Kaiz)',
+        players: [],
+        sets: [],
+        expenses: {
+          courtCost: 180,
+          shuttleCost: 110
+        },
+        createdAt: 'Vừa tạo'
+      };
+
+      state.sessions.unshift(sample);
+      state.selectedAdminSessionId = sample.id;
+      saveState();
+      showToast('Đã tạo 1 kèo mẫu tại Sân cầu lông 15A Lê Lợi!', 'success');
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & TAB SWITCHING
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      updateBottomNavStyles();
+      renderCurrentTab();
+    }
+
+    function updateBottomNavStyles() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-[#F36523]', active);
+        btn.classList.toggle('text-[#71717A]', !active);
+        const span = btn.querySelector('span');
+        if (span) {
+          span.className = active ? 'text-[11px] font-bold leading-none' : 'text-[11px] font-medium leading-none';
+        }
+      });
+    }
+
+    function renderCurrentTab() {
+      const viewport = document.getElementById('main-viewport');
+      viewport.scrollTop = 0;
+
+      if (state.activeTab === 'sessions') renderSessionsTab(viewport);
+      else if (state.activeTab === 'my-schedule') renderMyScheduleTab(viewport);
+      else if (state.activeTab === 'admin') renderAdminTab(viewport);
+      else if (state.activeTab === 'account') renderAccountTab(viewport);
+
+      lucide.createIcons({ root: viewport });
+    }
+
+    function getRemainingSlots(session) {
+      const bookedCount = (session.players || []).length;
+      return Math.max(0, (session.slotsNeeded || 0) - bookedCount);
+    }
+
+    function formatPriceLabel(session) {
+      if (session.priceType === 'free') return 'Miễn phí';
+      if (session.priceType === 'tbd') return 'Chưa chốt';
+      if (session.equalPrice) return `Đồng giá ${session.malePrice}k`;
+      return `Nam ${session.malePrice}k · Nữ ${session.femalePrice}k`;
+    }
+
+    function canCreateSession() {
+      return state.isAdminLoggedIn || (state.allowMemberPost && !!state.currentUser);
+    }
+
+    // =========================================================================
+    // 6. TAB 1: "KÈO SÂN" (DANH SÁCH BUỔI TUYỂN - NO MAP, CLEAN INITIAL)
+    // =========================================================================
+    function renderSessionsTab(container) {
+      const typeKeys = ['all', 'vang-lai', 'ghep-cap', 'giao-luu', 'pass-san', 'tuyen-clb'];
+      const levelKeys = ['all', 'Newbie', 'Y', 'TBY', 'TB-', 'TB', 'TB+', 'K', 'K+', 'Pro'];
+
+      const filtered = state.sessions.filter(s => {
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchQ = !q ||
+          s.courtName.toLowerCase().includes(q) ||
+          (s.courtAddress || '').toLowerCase().includes(q) ||
+          (s.description || '').toLowerCase().includes(q);
+        const matchType = state.filterType === 'all' || s.type === state.filterType;
+        const matchLvl = state.filterLevel === 'all' ||
+          s.levels.includes('Mọi trình độ') ||
+          s.levels.includes(state.filterLevel);
+        return matchQ && matchType && matchLvl;
+      });
+
+      container.innerHTML = `
+        <!-- STICKY HEADER WITH SAFE AREA TOP -->
+        <header class="sticky top-0 z-20 bg-[#F7F6F2]/95 backdrop-blur-md px-4 pb-2.5 border-b border-[#ECEAE4] safe-top-header">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-2xl bg-[#F36523] text-white flex items-center justify-center shadow-sm shrink-0">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h1 class="text-[16.5px] font-extrabold tracking-tight text-[#1C1C1E] leading-tight">KAIZ BADMINTON CLUB</h1>
+                <p class="text-[11px] text-[#71717A] font-medium">Bảng tin tuyển vãng lai & giao lưu sân</p>
+              </div>
+            </div>
+            ${canCreateSession() ? `
+              <button onclick="openSessionWizard()" class="px-3 py-1.5 rounded-full bg-[#F36523] text-white text-[12px] font-extrabold flex items-center gap-1 shadow-sm active:scale-95 shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Đăng kèo
+              </button>
+            ` : `
+              <button onclick="switchTab('admin')" class="px-3 py-1.5 rounded-full bg-white border border-[#ECEAE4] text-[#1C1C1E] text-[11.5px] font-bold flex items-center gap-1 shrink-0">
+                <i data-lucide="shield" class="w-3.5 h-3.5 text-[#F36523]"></i> Admin
+              </button>
+            `}
+          </div>
+
+          <!-- SEARCH INPUT -->
+          <div class="relative mb-2.5">
+            <i data-lucide="search" class="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              value="${escapeHtml(state.searchQuery)}"
+              oninput="handleSessionSearch(this.value)"
+              placeholder="Tìm tên sân, địa chỉ, khung giờ..."
+              class="w-full bg-white border border-[#ECEAE4] rounded-2xl pl-10 pr-9 py-2.5 text-[13.5px] text-[#1C1C1E] placeholder-[#71717A] focus:outline-none focus:border-[#F36523] shadow-card"
+            />
+            ${state.searchQuery ? `
+              <button onclick="handleSessionSearch('')" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A]">
+                <i data-lucide="x-circle" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- TYPE FILTER PILLS -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5">
+            ${typeKeys.map(k => {
+              const active = state.filterType === k;
+              const label = k === 'all' ? 'Tất cả' : POST_TYPES[k].label;
+              const icon = k === 'all' ? 'sparkles' : POST_TYPES[k].icon;
+              return `
+                <button onclick="setSessionTypeFilter('${k}')" class="shrink-0 px-3 py-1.5 rounded-full text-[12px] font-bold flex items-center gap-1.5 border transition-all ${active ? 'bg-[#F36523] text-white border-[#F36523]' : 'bg-white text-[#1C1C1E] border-[#ECEAE4]'}">
+                  <i data-lucide="${icon}" class="w-3.5 h-3.5"></i>
+                  <span>${label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- LEVEL FILTER PILLS -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+            <span class="text-[11px] font-bold text-[#71717A] shrink-0">Trình độ:</span>
+            ${levelKeys.map(lvl => {
+              const active = state.filterLevel === lvl;
+              return `
+                <button onclick="setSessionLevelFilter('${lvl}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${active ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]' : 'bg-white text-[#71717A] border-[#ECEAE4]'}">
+                  ${lvl === 'all' ? 'Tất cả' : lvl}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </header>
+
+        <!-- BODY LIST OR CLEAN EMPTY STATE -->
+        <div class="p-4">
+          ${state.sessions.length === 0 ? `
+            <!-- CLEAN EMPTY STATE ON FIRST OPEN -->
+            <div class="bg-white rounded-[24px] border border-[#ECEAE4] p-6 text-center shadow-card mt-2 animate-fade-in">
+              <div class="w-16 h-16 rounded-[22px] bg-[#FFF1EA] text-[#F36523] flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="calendar-plus" class="w-8 h-8"></i>
+              </div>
+              <h2 class="text-[18px] font-extrabold text-[#1C1C1E] mb-1.5">Chưa có buổi đánh nào được đăng</h2>
+              <p class="text-[13px] text-[#71717A] leading-relaxed mb-5">
+                Danh sách kèo hiện đang trống sạch. Quản trị viên có thể đăng nhập để tạo buổi tuyển vãng lai mới cho câu lạc bộ.
+              </p>
+              <div class="flex flex-col gap-2.5">
+                <button onclick="goToAdminCreate()" class="w-full py-3.5 px-5 rounded-full bg-[#F36523] hover:bg-[#DC5313] text-white font-extrabold text-[14px] shadow-orange flex items-center justify-center gap-2 active:scale-95 transition-all">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>Đăng nhập Admin & Tạo kèo</span>
+                </button>
+                <button onclick="createQuickSampleSession()" class="w-full py-3 px-4 rounded-full bg-[#F7F6F2] hover:bg-[#ECEAE4] text-[#52525B] font-bold text-[12.5px] transition-colors">
+                  Tạo 1 kèo mẫu Sân 15A Lê Lợi
+                </button>
+              </div>
+            </div>
+          ` : filtered.length === 0 ? `
+            <div class="bg-white rounded-[24px] border border-[#ECEAE4] p-7 text-center shadow-card">
+              <p class="text-[15px] font-bold text-[#1C1C1E] mb-1">Không có kèo khớp bộ lọc</p>
+              <p class="text-[12.5px] text-[#71717A] mb-4">Hãy thử xóa từ khóa tìm kiếm hoặc chọn "Tất cả".</p>
+              <button onclick="resetSessionFilters()" class="px-5 py-2.5 rounded-full bg-[#1C1C1E] text-white text-[13px] font-bold">Xóa bộ lọc</button>
+            </div>
+          ` : `
+            <div class="flex items-center justify-between mb-3 px-0.5">
+              <span class="text-[12.5px] font-semibold text-[#71717A]">Đang hiển thị <strong class="text-[#1C1C1E]">${filtered.length}</strong> buổi đánh</span>
+              <button onclick="openSkillGuideModal()" class="text-[12px] font-bold text-[#F36523] flex items-center gap-1">
+                <i data-lucide="info" class="w-3.5 h-3.5"></i> Giải thích trình độ
+              </button>
+            </div>
+            <div class="space-y-3.5">
+              ${filtered.map(s => renderSessionCard(s)).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderSessionCard(s) {
+      const typeInfo = POST_TYPES[s.type] || POST_TYPES['vang-lai'];
+      const rem = getRemainingSlots(s);
+      const isClosed = s.status !== 'open' || rem <= 0;
+      const firstShift = (s.shifts && s.shifts[0]) || { start: '18:30', end: '20:30' };
+      const isSaved = state.savedSessionIds.includes(s.id);
+
+      return `
+        <article onclick="openSessionDetail('${s.id}')" class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card active:scale-[0.99] transition-all cursor-pointer">
+          <!-- Top badges -->
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11.5px] font-bold ${typeInfo.badgeBg} ${typeInfo.badgeText}">
+                <i data-lucide="${typeInfo.icon}" class="w-3 h-3"></i>
+                ${typeInfo.label}
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-bold ${!isClosed ? 'bg-[#E8F8EE] text-[#15803D]' : 'bg-[#FEE2E2] text-[#B91C1C]'}">
+                <span class="w-1.5 h-1.5 rounded-full ${!isClosed ? 'bg-[#16A34A]' : 'bg-[#DC2626]'}"></span>
+                ${s.status === 'completed' ? 'Đã hoàn thành' : !isClosed ? `Còn ${rem} chỗ` : 'Đã đủ chỗ'}
+              </span>
+            </div>
+            <button onclick="event.stopPropagation(); toggleSaveSession('${s.id}')" aria-label="Lưu bài" class="w-8 h-8 rounded-full border border-[#ECEAE4] flex items-center justify-center ${isSaved ? 'bg-[#FFF1EA] text-[#F36523] border-[#F36523]/30' : 'text-[#71717A]'}">
+              <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-[#F36523]' : ''}"></i>
+            </button>
+          </div>
+
+          <!-- Court Name & Address -->
+          <h2 class="text-[17px] font-extrabold text-[#1C1C1E] leading-snug mb-1">${escapeHtml(s.courtName)}</h2>
+          <p class="text-[12.5px] text-[#71717A] flex items-start gap-1.5 mb-3">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#F36523] shrink-0 mt-0.5"></i>
+            <span>${escapeHtml(s.courtAddress || 'Chưa cập nhật địa chỉ chi tiết')}</span>
+          </p>
+
+          <!-- Optional Photo Strip -->
+          ${s.images && s.images.length > 0 ? `
+            <div class="mb-3 rounded-2xl overflow-hidden h-36 border border-[#ECEAE4]">
+              <img src="${s.images[0]}" alt="Ảnh sân" class="w-full h-full object-cover" />
+            </div>
+          ` : ''}
+
+          <!-- Key Info Box -->
+          <div class="bg-[#F7F6F2] rounded-2xl p-3 space-y-2 mb-3">
+            <div class="flex items-center justify-between text-[12.5px]">
+              <span class="text-[#71717A] flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#F36523]"></i> Thời gian</span>
+              <span class="font-bold text-[#1C1C1E]">${escapeHtml(s.dateFull)} · ${firstShift.start} – ${firstShift.end}</span>
+            </div>
+            <div class="flex items-center justify-between text-[12.5px]">
+              <span class="text-[#71717A] flex items-center gap-1.5"><i data-lucide="star" class="w-3.5 h-3.5 text-[#F36523]"></i> Trình độ</span>
+              <span class="font-bold text-[#1C1C1E]">${s.levels.join(' · ')}</span>
+            </div>
+            <div class="flex items-center justify-between text-[12.5px]">
+              <span class="text-[#71717A] flex items-center gap-1.5"><i data-lucide="banknote" class="w-3.5 h-3.5 text-[#F36523]"></i> Chi phí</span>
+              <span class="font-extrabold text-[#F36523]">${formatPriceLabel(s)}</span>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-full bg-[#1C1C1E] text-white text-[10px] font-extrabold flex items-center justify-center">KZ</div>
+              <span class="text-[12px] font-bold text-[#1C1C1E]">${escapeHtml(s.hostName)}</span>
+            </div>
+            <span class="text-[12px] font-extrabold text-[#F36523] flex items-center gap-0.5">
+              Xem & Đặt chỗ <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </span>
+          </div>
+        </article>
+      `;
+    }
+
+    function handleSessionSearch(val) {
+      state.searchQuery = val;
+      renderCurrentTab();
+      const input = document.querySelector('#main-viewport input[type="text"]');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function setSessionTypeFilter(t) {
+      state.filterType = t;
+      renderCurrentTab();
+    }
+
+    function setSessionLevelFilter(lvl) {
+      state.filterLevel = lvl;
+      renderCurrentTab();
+    }
+
+    function resetSessionFilters() {
+      state.searchQuery = '';
+      state.filterType = 'all';
+      state.filterLevel = 'all';
+      renderCurrentTab();
+    }
+
+    function goToAdminCreate() {
+      if (state.isAdminLoggedIn) {
+        openSessionWizard();
+      } else {
+        switchTab('admin');
+      }
+    }
+
+    function toggleSaveSession(id) {
+      const idx = state.savedSessionIds.indexOf(id);
+      if (idx >= 0) {
+        state.savedSessionIds.splice(idx, 1);
+        showToast('Đã bỏ lưu bài đăng');
+      } else {
+        state.savedSessionIds.push(id);
+        showToast('Đã lưu kèo vào danh sách quan tâm', 'success');
+      }
+      saveState();
+      if (!document.getElementById('overlay-screen').classList.contains('hidden')) {
+        openSessionDetail(id);
+      } else {
+        renderCurrentTab();
+      }
+    }
+
+    // =========================================================================
+    // 7. MÀN HÌNH CHI TIẾT BUỔI ĐÁNH (FULL FLEXBOX + SAFE AREA)
+    // =========================================================================
+    function openSessionDetail(sessionId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+
+      const overlay = document.getElementById('overlay-screen');
+      const typeInfo = POST_TYPES[s.type] || POST_TYPES['vang-lai'];
+      const rem = getRemainingSlots(s);
+      const isClosed = s.status !== 'open' || rem <= 0;
+      const isSaved = state.savedSessionIds.includes(s.id);
+      const firstShift = (s.shifts && s.shifts[0]) || { start: '18:30', end: '20:30' };
+      const msgCount = (state.chats[s.id] || []).length;
+
+      overlay.innerHTML = `
+        <!-- TOP STICKY NAVIGATION BAR -->
+        <header class="bg-[#F7F6F2]/95 backdrop-blur-md border-b border-[#ECEAE4] px-4 pb-3 flex items-center justify-between z-20 safe-top-header">
+          <button onclick="closeOverlay()" aria-label="Quay lại" class="w-10 h-10 rounded-full bg-white border border-[#ECEAE4] flex items-center justify-center text-[#1C1C1E] shadow-card active:scale-95">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-extrabold ${!isClosed ? 'bg-[#E8F8EE] text-[#15803D]' : 'bg-[#FEE2E2] text-[#B91C1C]'}">
+            <span class="w-2 h-2 rounded-full ${!isClosed ? 'bg-[#16A34A]' : 'bg-[#DC2626]'}"></span>
+            ${s.status === 'completed' ? 'Đã kết thúc' : !isClosed ? `Còn ${rem} chỗ` : 'Đã đủ chỗ'}
+          </span>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleSaveSession('${s.id}')" aria-label="Lưu bài" class="w-9 h-9 rounded-full bg-white border border-[#ECEAE4] flex items-center justify-center shadow-card ${isSaved ? 'text-[#F36523]' : 'text-[#1C1C1E]'}">
+              <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-[#F36523]' : ''}"></i>
+            </button>
+            <button onclick="copySessionInvite('${s.id}')" aria-label="Chia sẻ" class="w-9 h-9 rounded-full bg-white border border-[#ECEAE4] flex items-center justify-center text-[#1C1C1E] shadow-card active:scale-95">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+            <button onclick="openReportModal('${s.id}')" aria-label="Báo cáo" class="w-9 h-9 rounded-full bg-white border border-[#ECEAE4] flex items-center justify-center text-[#71717A] shadow-card active:scale-95">
+              <i data-lucide="flag" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- SCROLLABLE CONTENT -->
+        <div class="flex-1 min-h-0 overflow-y-auto app-scroll px-4 pt-4 pb-6 space-y-4">
+          <!-- Type Pill + Court Name + Clear Address -->
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold ${typeInfo.badgeBg} ${typeInfo.badgeText} mb-2">
+              <i data-lucide="${typeInfo.icon}" class="w-3.5 h-3.5"></i>
+              ${typeInfo.label}
+            </span>
+            <h1 class="text-[22px] font-extrabold text-[#1C1C1E] tracking-tight leading-snug mb-1.5">
+              ${escapeHtml(s.courtName)}
+            </h1>
+            <p class="text-[13.5px] text-[#52525B] flex items-start gap-1.5 mb-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-[#F36523] shrink-0 mt-0.5"></i>
+              <span>${escapeHtml(s.courtAddress || 'Địa chỉ sân được cập nhật bởi Admin')}</span>
+            </p>
+            <button onclick="openCourtRulesModal('${s.id}')" class="inline-flex items-center gap-1 text-[13px] font-bold text-[#F36523] hover:underline">
+              <span>Xem thông tin sân & nội quy</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Uploaded Photos Carousel -->
+          ${s.images && s.images.length > 0 ? `
+            <div class="flex gap-2.5 overflow-x-auto no-scrollbar snap-x">
+              ${s.images.map(img => `
+                <div class="w-full shrink-0 snap-center h-56 rounded-[22px] overflow-hidden border border-[#ECEAE4] bg-white">
+                  <img src="${img}" alt="Hình ảnh sân cầu lông" class="w-full h-full object-cover" />
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- 2 SUMMARY CARDS SIDE BY SIDE: THỜI GIAN & CẦN THÊM -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-4 shadow-card">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#71717A] mb-1">${escapeHtml(s.dateLabel || 'THỜI GIAN')}</div>
+              <div class="text-[22px] font-extrabold text-[#1C1C1E] leading-tight">${firstShift.start}</div>
+              <div class="text-[13px] font-semibold text-[#71717A] mt-0.5">→ ${firstShift.end}</div>
+              ${s.shifts && s.shifts.length > 1 ? `
+                <div class="text-[11px] font-bold text-[#F36523] mt-1">+${s.shifts.length - 1} ca tiếp theo</div>
+              ` : ''}
+            </div>
+            <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-4 shadow-card flex flex-col justify-between">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#71717A] mb-1">CẦN THÊM</div>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-[28px] font-extrabold text-[#F36523] leading-none">${rem}</span>
+                <span class="text-[14px] font-bold text-[#52525B]">người</span>
+              </div>
+              <div class="text-[11px] text-[#71717A] mt-1">Đã đăng ký: ${(s.players || []).length}/${s.slotsNeeded}</div>
+            </div>
+          </div>
+
+          <!-- ATTRIBUTE ROWS WITH PEACH ICON BOXES -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] px-4 divide-y divide-[#ECEAE4] shadow-card">
+            <div onclick="openSkillGuideModal()" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#FFF1EA] text-[#F36523] flex items-center justify-center shrink-0">
+                  <i data-lucide="star" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[13.5px] text-[#71717A] font-medium">Trình độ phù hợp</span>
+              </div>
+              <span class="text-[13.5px] font-bold text-[#1C1C1E] text-right">${s.levels.join(' · ')}</span>
+            </div>
+
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#FFF1EA] text-[#F36523] flex items-center justify-center shrink-0">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[13.5px] text-[#71717A] font-medium">Hình thức chơi</span>
+              </div>
+              <span class="text-[13.5px] font-bold text-[#1C1C1E] text-right">${escapeHtml(s.playStyle || 'Đánh đôi')}</span>
+            </div>
+
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#FFF1EA] text-[#F36523] flex items-center justify-center shrink-0">
+                  <i data-lucide="banknote" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[13.5px] text-[#71717A] font-medium">Chi phí</span>
+              </div>
+              <span class="text-[13.5px] font-extrabold text-[#1C1C1E] text-right">${formatPriceLabel(s)}</span>
+            </div>
+
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#FFF1EA] text-[#F36523] flex items-center justify-center shrink-0">
+                  <i data-lucide="feather" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[13.5px] text-[#71717A] font-medium">Loại cầu & số set</span>
+              </div>
+              <span class="text-[13.5px] font-bold text-[#1C1C1E] text-right">${escapeHtml(s.shuttleInfo || 'Cầu S90 / D45 · 5-6 set')}</span>
+            </div>
+
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#FFF1EA] text-[#F36523] flex items-center justify-center shrink-0">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[13.5px] text-[#71717A] font-medium">Lịch chi tiết</span>
+              </div>
+              <span class="text-[13.5px] font-bold text-[#1C1C1E] text-right">
+                ${escapeHtml(s.dateFull)} · ${(s.shifts || []).map(sh => `${sh.start}–${sh.end}`).join(', ')}
+              </span>
+            </div>
+          </div>
+
+          <!-- POST CONTENT BOX -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+            <h3 class="text-[13px] font-extrabold text-[#71717A] uppercase tracking-wider mb-2">Nội dung bài đăng</h3>
+            <p class="text-[14px] text-[#1C1C1E] leading-relaxed whitespace-pre-line font-medium">${escapeHtml(s.description)}</p>
+          </div>
+
+          <!-- HOST CARD (KAIZ BADMINTON CLUB) -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-[#1C1C1E] text-white font-extrabold text-[15px] flex items-center justify-center">
+                  KZ
+                </div>
+                <div>
+                  <div class="text-[15px] font-extrabold text-[#1C1C1E]">${escapeHtml(s.hostName || 'KAIZ BADMINTON CLUB')}</div>
+                  <div class="text-[12px] text-[#71717A] flex items-center gap-1 mt-0.5">
+                    <i data-lucide="phone" class="w-3.5 h-3.5 text-[#F36523]"></i>
+                    <span>${escapeHtml(s.hostContact || '0909 151 515 (Admin Kaiz)')}</span>
+                  </div>
+                </div>
+              </div>
+              <button onclick="copyHostContact('${escapeHtml(s.hostContact || '0909 151 515')}')" class="px-3 py-1.5 rounded-full bg-[#FFF1EA] text-[#F36523] text-[12px] font-extrabold">
+                Copy SĐT
+              </button>
+            </div>
+          </div>
+
+          <!-- REGISTERED PLAYERS LIST -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-[13.5px] font-extrabold text-[#1C1C1E]">Danh sách đã đăng ký (${(s.players || []).length}/${s.slotsNeeded})</h3>
+              <span class="text-[11.5px] text-[#71717A]">Cập nhật trực tiếp</span>
+            </div>
+            ${(s.players || []).length === 0 ? `
+              <p class="text-[13px] text-[#71717A] bg-[#F7F6F2] rounded-2xl p-3.5 text-center">
+                Chưa có ai đăng ký. Hãy là người đầu tiên giữ chỗ nhé!
+              </p>
+            ` : `
+              <div class="space-y-2">
+                ${s.players.map((p, idx) => `
+                  <div class="flex items-center justify-between bg-[#F7F6F2] px-3.5 py-2.5 rounded-2xl">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-6 h-6 rounded-full bg-white border border-[#ECEAE4] text-[11px] font-extrabold flex items-center justify-center text-[#1C1C1E]">${idx + 1}</span>
+                      <div>
+                        <div class="text-[13.5px] font-bold text-[#1C1C1E]">${escapeHtml(p.name)}</div>
+                        <div class="text-[11px] text-[#71717A]">${p.gender} · Trình ${p.level}${p.note ? ' · ' + escapeHtml(p.note) : ''}</div>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${p.paid ? 'bg-[#E8F8EE] text-[#15803D]' : 'bg-white border border-[#ECEAE4] text-[#71717A]'}">
+                      ${p.paid ? 'Đã thu tiền' : 'Chưa thu'}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- BOTTOM ACTION BAR WITH SAFE AREA -->
+        <div class="px-4 flex items-center gap-2.5 z-30 safe-bottom-bar">
+          <button
+            onclick="openDirectChat('${s.id}')"
+            class="px-4 py-3.5 rounded-full bg-[#F7F6F2] hover:bg-[#ECEAE4] text-[#1C1C1E] font-extrabold text-[13.5px] flex items-center justify-center gap-1.5 shrink-0 relative"
+          >
+            <i data-lucide="message-square" class="w-4 h-4 text-[#F36523]"></i>
+            <span>Nhắn tin</span>
+            ${msgCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-[#F36523] text-white text-[10px]">${msgCount}</span>` : ''}
+          </button>
+          <button
+            onclick="openBookingModal('${s.id}')"
+            ${isClosed ? 'disabled' : ''}
+            class="flex-1 bg-[#F36523] hover:bg-[#DC5313] active:scale-[0.98] transition-all text-white font-extrabold text-[15px] py-3.5 px-5 rounded-full shadow-orange flex items-center justify-center gap-2 ${isClosed ? 'opacity-45 cursor-not-allowed' : ''}"
+          >
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>${isClosed ? 'Đã đủ chỗ' : 'Đặt chỗ giữ slot'}</span>
+          </button>
+        </div>
+      `;
+
+      overlay.classList.remove('hidden');
+      lucide.createIcons({ root: overlay });
+    }
+
+    function closeOverlay() {
+      document.getElementById('overlay-screen').classList.add('hidden');
+      renderCurrentTab();
+    }
+
+    function copySessionInvite(sessionId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      const firstShift = (s.shifts && s.shifts[0]) || { start: '18:30', end: '20:30' };
+      const txt = `🏸 KAIZ BADMINTON CLUB - TUYỂN VÃNG LAI\n📍 Sân: ${s.courtName} (${s.courtAddress})\n⏰ Thời gian: ${s.dateFull} (${firstShift.start} - ${firstShift.end})\n⭐ Trình độ: ${s.levels.join(' · ')}\n💰 Chi phí: ${formatPriceLabel(s)}\n🔥 Còn ${getRemainingSlots(s)} chỗ trống!`;
+
+      const temp = document.createElement('textarea');
+      temp.value = txt;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast('Đã sao chép nội dung kèo để gửi Zalo / Facebook!', 'success');
+    }
+
+    function copyHostContact(contact) {
+      const temp = document.createElement('textarea');
+      temp.value = contact;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast(`Đã sao chép liên hệ: ${contact}`, 'success');
+    }
+
+    function openReportModal(sessionId) {
+      openModal(`
+        <div class="p-5">
+          <div class="w-10 h-1 bg-[#ECEAE4] rounded-full mx-auto mb-4"></div>
+          <h3 class="text-[18px] font-extrabold text-[#1C1C1E] mb-1">Báo cáo bài đăng</h3>
+          <p class="text-[13px] text-[#71717A] mb-4">Chọn lý do nếu kèo có dấu hiệu sai thông tin:</p>
+          <div class="space-y-2 mb-4">
+            ${['Sai thông tin giờ hoặc giá sân', 'Kèo đã hủy nhưng chưa đóng', 'Nội dung không phù hợp'].map(reason => `
+              <button onclick="forceCloseModal(); showToast('Đã gửi phản hồi tới Admin KAIZ BADMINTON CLUB!', 'success')" class="w-full p-3.5 rounded-2xl bg-[#F7F6F2] hover:bg-[#FFF1EA] text-left text-[13.5px] font-bold text-[#1C1C1E]">
+                ${reason}
+              </button>
+            `).join('')}
+          </div>
+          <button onclick="forceCloseModal()" class="w-full py-3 rounded-full bg-[#1C1C1E] text-white font-bold text-[14px]">Đóng</button>
+        </div>
+      `);
+    }
+
+    function openCourtRulesModal(sessionId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      openModal(`
+        <div class="p-5">
+          <div class="w-10 h-1 bg-[#ECEAE4] rounded-full mx-auto mb-4"></div>
+          <h3 class="text-[18px] font-extrabold text-[#1C1C1E] mb-1">Thông tin sân & Nội quy CLB</h3>
+          <p class="text-[13px] text-[#71717A] mb-4">${escapeHtml(s.courtName)} · ${escapeHtml(s.courtAddress)}</p>
+          <div class="space-y-2.5 text-[13.5px] mb-5">
+            <div class="p-3.5 rounded-2xl bg-[#F7F6F2] flex items-start gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5"></i>
+              <span>Vui lòng mang giày chuyên dụng cầu lông đế kếp / không để lại vệt đen trên thảm sân.</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F7F6F2] flex items-start gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5"></i>
+              <span>Sử dụng cầu S90 & D45 chuẩn bền (1 cầu/set, trung bình 5–6 set/buổi).</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F7F6F2] flex items-start gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5"></i>
+              <span>Đến sớm 10 phút khởi động; nếu bận đột xuất hoặc đi trễ quá 30p vui lòng báo Admin trước.</span>
+            </div>
+          </div>
+          <button onclick="forceCloseModal()" class="w-full py-3 rounded-full bg-[#1C1C1E] text-white font-bold text-[14px]">Đã nắm rõ</button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 7B. NHẮN TIN TRỰC TIẾP VỚI HOST KAIZ (FULL FLEXBOX + SAFE AREA)
+    // =========================================================================
+    function openDirectChat(sessionId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+
+      if (!state.chats[s.id]) {
+        state.chats[s.id] = [
+          {
+            sender: 'host',
+            text: `Chào bạn! Mình là Admin KAIZ BADMINTON CLUB phụ trách kèo tại ${s.courtName}. Sân hiện còn ${getRemainingSlots(s)} chỗ trống, bạn cần hỏi thêm về trình độ hoặc giữ slot nhắn mình nhé!`,
+            time: 'Tự động'
+          }
+        ];
+      }
+
+      const overlay = document.getElementById('overlay-screen');
+      const messages = state.chats[s.id];
+
+      overlay.innerHTML = `
+        <header class="bg-white border-b border-[#ECEAE4] px-4 pb-3 flex items-center justify-between safe-top-header">
+          <div class="flex items-center gap-3">
+            <button onclick="openSessionDetail('${s.id}')" class="w-9 h-9 rounded-full bg-[#F7F6F2] flex items-center justify-center text-[#1C1C1E]">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <div class="w-10 h-10 rounded-2xl bg-[#1C1C1E] text-white font-extrabold text-[13px] flex items-center justify-center">KZ</div>
+            <div>
+              <div class="text-[14.5px] font-extrabold text-[#1C1C1E]">${escapeHtml(s.hostName)}</div>
+              <div class="text-[11.5px] text-[#16A34A] font-semibold">● Đang hoạt động · ${escapeHtml(s.courtName)}</div>
+            </div>
+          </div>
+          <button onclick="copyHostContact('${escapeHtml(s.hostContact || '0909 151 515')}')" class="px-3 py-1.5 rounded-full bg-[#FFF1EA] text-[#F36523] text-[11.5px] font-extrabold">
+            Zalo/SĐT
+          </button>
+        </header>
+
+        <div id="chat-messages-box" class="flex-1 min-h-0 overflow-y-auto app-scroll p-4 space-y-3">
+          ${messages.map(m => m.sender === 'host' ? `
+            <div class="flex items-end gap-2 max-w-[85%]">
+              <div class="w-7 h-7 rounded-full bg-[#1C1C1E] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">KZ</div>
+              <div class="bg-white border border-[#ECEAE4] rounded-2xl rounded-bl-sm px-3.5 py-2.5 shadow-card">
+                <p class="text-[13.5px] text-[#1C1C1E] leading-relaxed">${escapeHtml(m.text)}</p>
+                <span class="text-[10px] text-[#71717A] block mt-1">${m.time}</span>
+              </div>
+            </div>
+          ` : `
+            <div class="flex justify-end">
+              <div class="max-w-[82%] bg-[#F36523] text-white rounded-2xl rounded-br-sm px-3.5 py-2.5 shadow-sm">
+                <p class="text-[13.5px] leading-relaxed">${escapeHtml(m.text)}</p>
+                <span class="text-[10px] text-white/80 block mt-1 text-right">${m.time}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="px-3 safe-bottom-bar">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-2">
+            ${['Mình trình Newbie/Y xin 1 slot nhé!', 'Sân còn chỗ không ạ?', 'Mình đi 2 người được không?'].map(q => `
+              <button type="button" onclick="sendChatMessage('${s.id}', '${q}')" class="shrink-0 px-3 py-1 rounded-full bg-[#F7F6F2] text-[11.5px] font-bold text-[#1C1C1E] border border-[#ECEAE4]">
+                ${q}
+              </button>
+            `).join('')}
+          </div>
+          <form onsubmit="event.preventDefault(); submitChatInput('${s.id}')" class="flex items-center gap-2">
+            <input id="direct-chat-input" type="text" placeholder="Nhập tin nhắn cho Host Kaiz..." class="flex-1 bg-[#F7F6F2] border border-[#ECEAE4] rounded-full px-4 py-2.5 text-[13.5px] text-[#1C1C1E] focus:outline-none focus:border-[#F36523]" />
+            <button type="submit" class="w-10 h-10 rounded-full bg-[#F36523] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      `;
+
+      overlay.classList.remove('hidden');
+      lucide.createIcons({ root: overlay });
+      const box = document.getElementById('chat-messages-box');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function submitChatInput(sessionId) {
+      const input = document.getElementById('direct-chat-input');
+      const txt = (input?.value || '').trim();
+      if (!txt) return;
+      sendChatMessage(sessionId, txt);
+    }
+
+    function sendChatMessage(sessionId, text) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      if (!state.chats[sessionId]) state.chats[sessionId] = [];
+
+      const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      state.chats[sessionId].push({ sender: 'user', text, time: now });
+      saveState();
+      openDirectChat(sessionId);
+
+      setTimeout(() => {
+        const rem = getRemainingSlots(s);
+        const reply = rem > 0
+          ? `Ok bạn nha! Hiện tại kèo vẫn còn ${rem} chỗ trống. Bạn bấm nút "Đặt chỗ giữ slot" ở trang kèo để mình chốt tên vào danh sách sân nhé!`
+          : `Hiện tại kèo này vừa đủ slot rồi bạn ơi, bạn theo dõi kèo sau của KAIZ BADMINTON CLUB nhé!`;
+        state.chats[sessionId].push({ sender: 'host', text: reply, time: now });
+        saveState();
+        if (!document.getElementById('overlay-screen').classList.contains('hidden')) {
+          openDirectChat(sessionId);
+        }
+      }, 650);
+    }
+
+    // =========================================================================
+    // 8. MODAL ĐĂNG KÝ GIỮ CHỖ (NGĂN ĐẶT TRÙNG & TỰ ĐIỀN THÀNH VIÊN)
+    // =========================================================================
+    let bookingDraft = { name: '', gender: 'Nam', level: 'Newbie', note: '' };
+
+    function openBookingModal(sessionId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s || getRemainingSlots(s) <= 0) return;
+
+      const u = state.currentUser;
+      bookingDraft = {
+        name: u ? u.name : '',
+        gender: u ? u.gender : 'Nam',
+        level: u ? u.level : (s.levels[0] !== 'Mọi trình độ' ? s.levels[0] : 'Newbie'),
+        note: ''
+      };
+
+      renderBookingModalContent(s);
+    }
+
+    function renderBookingModalContent(s) {
+      const fee = s.priceType === 'paid'
+        ? (bookingDraft.gender === 'Nam' ? s.malePrice : s.femalePrice) + 'k'
+        : (s.priceType === 'free' ? 'Miễn phí' : 'Chưa chốt');
+
+      openModal(`
+        <div class="p-5 overflow-y-auto app-scroll">
+          <div class="w-10 h-1 bg-[#ECEAE4] rounded-full mx-auto mb-4"></div>
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-[19px] font-extrabold text-[#1C1C1E]">Đặt chỗ giữ slot</h3>
+            <button onclick="forceCloseModal()" class="w-8 h-8 rounded-full bg-[#F7F6F2] flex items-center justify-center text-[#71717A]">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[12.5px] text-[#71717A] mb-4">${escapeHtml(s.courtName)} · Còn ${getRemainingSlots(s)} chỗ trống</p>
+
+          <div class="space-y-3.5 mb-5">
+            <div>
+              <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1.5">Tên của bạn *</label>
+              <input id="bk-name-input" type="text" value="${escapeHtml(bookingDraft.name)}" oninput="bookingDraft.name = this.value" placeholder="VD: Minh Tuấn / Bé Na..." class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[14px] font-bold text-[#1C1C1E] focus:outline-none focus:border-[#F36523]" />
+            </div>
+
+            <div>
+              <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1.5">Giới tính (tính phí)</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${['Nam', 'Nữ'].map(g => {
+                  const active = bookingDraft.gender === g;
+                  const p = s.priceType === 'paid' ? (g === 'Nam' ? s.malePrice : s.femalePrice) + 'k' : 'Theo CLB';
+                  return `
+                    <button type="button" onclick="bookingDraft.gender='${g}'; renderBookingModalContent(state.sessions.find(x=>x.id==='${s.id}'))" class="p-3 rounded-2xl border-2 text-left transition-all ${active ? 'border-[#F36523] bg-[#FFF1EA]/60' : 'border-[#ECEAE4] bg-white'}">
+                      <div class="font-extrabold text-[14px] text-[#1C1C1E]">${g}</div>
+                      <div class="text-[12px] font-bold text-[#F36523]">${p}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1.5">Trình độ tự đánh giá</label>
+              <div class="flex flex-wrap gap-1.5">
+                ${['Newbie', 'Y', 'TBY', 'TB-', 'TB', 'TB+', 'K', 'K+'].map(lvl => `
+                  <button type="button" onclick="bookingDraft.level='${lvl}'; renderBookingModalContent(state.sessions.find(x=>x.id==='${s.id}'))" class="px-3 py-1.5 rounded-full text-[12px] font-bold border ${bookingDraft.level === lvl ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]' : 'bg-white text-[#71717A] border-[#ECEAE4]'}">
+                    ${lvl}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1.5">Ghi chú thêm (không bắt buộc)</label>
+              <input type="text" value="${escapeHtml(bookingDraft.note)}" oninput="bookingDraft.note = this.value" placeholder="VD: Đi chung 2 người, đến trễ 10p..." class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-4 py-2.5 text-[13.5px] text-[#1C1C1E] focus:outline-none focus:border-[#F36523]" />
+            </div>
+          </div>
+
+          <div class="bg-[#FFF1EA] rounded-2xl p-3.5 mb-4 flex items-center justify-between">
+            <span class="text-[13px] font-bold text-[#9A3412]">Mức phí dự kiến đóng tại sân:</span>
+            <span class="text-[18px] font-extrabold text-[#F36523]">${fee}</span>
+          </div>
+
+          <button onclick="confirmSessionBooking('${s.id}')" class="w-full py-3.5 rounded-full bg-[#F36523] hover:bg-[#DC5313] text-white font-extrabold text-[15px] shadow-orange">
+            Xác nhận giữ chỗ
+          </button>
+        </div>
+      `);
+    }
+
+    function confirmSessionBooking(sessionId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      const cleanName = bookingDraft.name.trim();
+      if (!cleanName) {
+        showToast('Vui lòng nhập tên của bạn để giữ chỗ!', 'info');
+        return;
+      }
+      if (getRemainingSlots(s) <= 0) {
+        showToast('Rất tiếc buổi đánh này vừa đủ người!', 'info');
+        forceCloseModal();
+        return;
+      }
+
+      if (!s.players) s.players = [];
+      const isDuplicate = s.players.some(p =>
+        (state.currentUser && p.userId && p.userId === state.currentUser.id) ||
+        p.name.trim().toLowerCase() === cleanName.toLowerCase()
+      );
+      if (isDuplicate) {
+        showToast(`Tên "${cleanName}" đã có trong danh sách sân này rồi!`, 'info');
+        return;
+      }
+
+      s.players.push({
+        id: 'pl-' + Date.now(),
+        userId: state.currentUser ? state.currentUser.id : null,
+        name: cleanName,
+        gender: bookingDraft.gender,
+        level: bookingDraft.level,
+        note: bookingDraft.note.trim(),
+        paid: false,
+        bookedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      saveState();
+      forceCloseModal();
+      showToast(`Đã giữ chỗ thành công cho ${cleanName}!`, 'success');
+      openSessionDetail(sessionId);
+    }
+
+    function openSkillGuideModal() {
+      openModal(`
+        <div class="p-5 overflow-y-auto app-scroll">
+          <div class="w-10 h-1 bg-[#ECEAE4] rounded-full mx-auto mb-4"></div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-[18px] font-extrabold text-[#1C1C1E]">Giải thích các bậc trình độ</h3>
+            <button onclick="forceCloseModal()" class="w-8 h-8 rounded-full bg-[#F7F6F2] flex items-center justify-center text-[#71717A]">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="space-y-2 mb-4">
+            ${SKILL_LEVELS.map(s => `
+              <div class="p-3 rounded-2xl bg-[#F7F6F2] border border-[#ECEAE4]">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="px-2 py-0.5 rounded-md bg-[#1C1C1E] text-white text-[11px] font-extrabold">${s.code}</span>
+                  <span class="font-bold text-[13.5px] text-[#1C1C1E]">${s.fullName}</span>
+                </div>
+                <p class="text-[12px] text-[#71717A] leading-relaxed">${s.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="forceCloseModal()" class="w-full py-3 rounded-full bg-[#F36523] text-white font-bold text-[14px]">Đã hiểu</button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 9. TAB 2: "LỊCH CỦA TÔI" (BUỔI ĐÃ ĐĂNG KÝ & LỊCH SỬ SET ĐÃ ĐÁNH)
+    // =========================================================================
+    function renderMyScheduleTab(container) {
+      const user = state.currentUser;
+      const mySessions = [];
+      const myPlayedSets = [];
+
+      state.sessions.forEach(s => {
+        const matchedPlayer = (s.players || []).find(p =>
+          user && (p.userId === user.id || p.name.trim().toLowerCase() === user.name.trim().toLowerCase())
+        );
+        if (matchedPlayer) {
+          mySessions.push({ session: s, player: matchedPlayer });
+        }
+
+        if (user) {
+          (s.sets || []).forEach(setItem => {
+            const allNames = [...(setItem.team1 || []), ...(setItem.team2 || [])].map(n => n.toLowerCase());
+            if (allNames.includes(user.name.trim().toLowerCase())) {
+              myPlayedSets.push({ session: s, set: setItem });
+            }
+          });
+        }
+      });
+
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-[#F7F6F2]/95 backdrop-blur-md px-4 pb-3 border-b border-[#ECEAE4] safe-top-header">
+          <h1 class="text-[20px] font-extrabold text-[#1C1C1E]">Lịch của tôi</h1>
+          <p class="text-[12px] text-[#71717A]">Theo dõi lịch giữ chỗ, đóng tiền & kết quả các set đã đánh</p>
+        </header>
+
+        <div class="p-4 space-y-5">
+          ${!user ? `
+            <div class="bg-white rounded-[24px] border border-[#ECEAE4] p-6 text-center shadow-card">
+              <div class="w-12 h-12 rounded-2xl bg-[#FFF1EA] text-[#F36523] flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="user-check" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-[16px] font-extrabold text-[#1C1C1E] mb-1">Đăng nhập để đồng bộ lịch chơi</h3>
+              <p class="text-[13px] text-[#71717A] mb-4">Tạo tài khoản đơn giản trong 10 giây để tự động lưu lịch đặt sân và thống kê set đã đánh.</p>
+              <button onclick="switchTab('account')" class="px-5 py-3 rounded-full bg-[#F36523] text-white font-extrabold text-[13.5px] shadow-orange">
+                Đăng nhập / Đăng ký ngay
+              </button>
+            </div>
+          ` : `
+            <!-- MY BOOKED SESSIONS -->
+            <div>
+              <h2 class="text-[13px] font-extrabold uppercase tracking-wider text-[#71717A] mb-2.5">Buổi đánh đã đăng ký (${mySessions.length})</h2>
+              ${mySessions.length === 0 ? `
+                <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-6 text-center shadow-card">
+                  <p class="text-[14px] font-bold text-[#1C1C1E] mb-1">Bạn chưa đăng ký buổi đánh nào</p>
+                  <p class="text-[12.5px] text-[#71717A] mb-3">Ghé tab "Kèo sân" để giữ chỗ ngay nhé!</p>
+                  <button onclick="switchTab('sessions')" class="px-4 py-2 rounded-full bg-[#1C1C1E] text-white text-[12.5px] font-bold">Xem kèo đang mở</button>
+                </div>
+              ` : `
+                <div class="space-y-3">
+                  ${mySessions.map(({ session, player }) => {
+                    const firstShift = (session.shifts && session.shifts[0]) || { start: '18:30', end: '20:30' };
+                    const amount = session.priceType === 'paid'
+                      ? (player.gender === 'Nam' ? session.malePrice : session.femalePrice) + 'k'
+                      : 'Miễn phí';
+                    return `
+                      <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+                        <div class="flex items-center justify-between mb-2">
+                          <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${player.paid ? 'bg-[#E8F8EE] text-[#15803D]' : 'bg-[#FFF1EA] text-[#F36523]'}">
+                            ${player.paid ? '✓ Đã đóng tiền (' + amount + ')' : '● Chưa thu tiền (' + amount + ')'}
+                          </span>
+                          <span class="text-[11.5px] text-[#71717A]">Trình ${player.level}</span>
+                        </div>
+                        <h3 onclick="openSessionDetail('${session.id}')" class="text-[16px] font-extrabold text-[#1C1C1E] mb-1 cursor-pointer hover:text-[#F36523]">${escapeHtml(session.courtName)}</h3>
+                        <p class="text-[12.5px] text-[#71717A] mb-3">${escapeHtml(session.dateFull)} · ${firstShift.start} – ${firstShift.end}</p>
+                        <div class="flex items-center justify-between pt-2.5 border-t border-[#ECEAE4]">
+                          <button onclick="openSessionDetail('${session.id}')" class="text-[12.5px] font-bold text-[#1C1C1E]">Chi tiết kèo →</button>
+                          <button onclick="cancelMyOwnBooking('${session.id}', '${player.id}')" class="px-3 py-1 rounded-full bg-[#FEE2E2] text-[#DC2626] text-[12px] font-bold">Hủy chỗ</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- MY PLAYED SETS HISTORY -->
+            <div>
+              <h2 class="text-[13px] font-extrabold uppercase tracking-wider text-[#71717A] mb-2.5">Lịch sử Set đã tham gia (${myPlayedSets.length})</h2>
+              ${myPlayedSets.length === 0 ? `
+                <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-5 text-center shadow-card">
+                  <p class="text-[13px] text-[#71717A]">Chưa có dữ liệu set đấu nào gắn với tên <strong>${escapeHtml(user.name)}</strong>.</p>
+                </div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${myPlayedSets.map(({ session, set }) => `
+                    <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-3.5 shadow-card">
+                      <div class="flex items-center justify-between text-[11.5px] text-[#71717A] mb-1.5">
+                        <span class="font-bold text-[#F36523]">${escapeHtml(session.courtName)}</span>
+                        <span>${escapeHtml(set.shuttleType)}</span>
+                      </div>
+                      <div class="flex items-center justify-between gap-2 text-[13.5px] font-bold text-[#1C1C1E]">
+                        <span class="flex-1">${(set.team1 || []).join(' & ')}</span>
+                        <span class="px-3 py-1 rounded-xl bg-[#1C1C1E] text-white font-extrabold text-[13px]">${set.score1} - ${set.score2}</span>
+                        <span class="flex-1 text-right">${(set.team2 || []).join(' & ')}</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function cancelMyOwnBooking(sessionId, playerId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      s.players = (s.players || []).filter(p => p.id !== playerId);
+      saveState();
+      showToast('Đã hủy đăng ký giữ chỗ');
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // 10. TAB 3: "QUẢN LÍ ADMIN" (TRANG QUẢN TRỊ RIÊNG CHUYÊN SÂU 4 PHÂN MỤC)
+    // =========================================================================
+    function renderAdminTab(container) {
+      if (!state.isAdminLoggedIn) {
+        container.innerHTML = `
+          <div class="p-4 safe-top-header">
+            <div class="bg-white rounded-[26px] border border-[#ECEAE4] p-6 shadow-card animate-fade-in mt-2">
+              <div class="w-14 h-14 rounded-2xl bg-[#FFF1EA] text-[#F36523] flex items-center justify-center mb-4">
+                <i data-lucide="shield-check" class="w-7 h-7"></i>
+              </div>
+              <h1 class="text-[21px] font-extrabold text-[#1C1C1E] mb-1">Quản lí Admin</h1>
+              <p class="text-[13px] text-[#71717A] mb-5">Đăng nhập quyền quản trị <strong>KAIZ BADMINTON CLUB</strong> để đăng kèo, chốt danh sách và quản lý set đã đánh.</p>
+
+              <form onsubmit="event.preventDefault(); submitAdminLogin()" class="space-y-3.5">
+                <div>
+                  <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1">Tên đăng nhập Admin</label>
+                  <input id="admin-user-input" type="text" placeholder="admin" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[14px] font-bold text-[#1C1C1E] focus:outline-none focus:border-[#F36523]" />
+                </div>
+                <div>
+                  <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1">Mật khẩu</label>
+                  <input id="admin-pass-input" type="password" placeholder="••••••" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[14px] font-bold text-[#1C1C1E] focus:outline-none focus:border-[#F36523]" />
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                  <button type="button" onclick="quickFillAdmin()" class="text-[12.5px] font-extrabold text-[#F36523] hover:underline flex items-center gap-1">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Điền nhanh Admin (admin / 123456)
+                  </button>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-full bg-[#F36523] hover:bg-[#DC5313] text-white font-extrabold text-[15px] shadow-orange mt-2">
+                  Đăng nhập trang Admin
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.sessions.length > 0 && !state.sessions.some(s => s.id === state.selectedAdminSessionId)) {
+        state.selectedAdminSessionId = state.sessions[0].id;
+      }
+
+      const subTabs = [
+        { id: 'sessions-mgr', label: 'Buổi & Chốt chỗ', icon: 'calendar' },
+        { id: 'sets-mgr', label: 'Set đã đánh', icon: 'trophy' },
+        { id: 'finance', label: 'Thu chi & Tổng kết', icon: 'wallet' },
+        { id: 'settings-backup', label: 'Cài đặt & Sao lưu', icon: 'database' }
+      ];
+
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-[#F7F6F2]/95 backdrop-blur-md px-4 pb-2.5 border-b border-[#ECEAE4] safe-top-header">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#16A34A]">Chế độ Quản trị viên</span>
+              </div>
+              <h1 class="text-[18px] font-extrabold text-[#1C1C1E]">KAIZ BADMINTON ADMIN</h1>
+            </div>
+            <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-full bg-white border border-[#ECEAE4] text-[12px] font-bold text-[#DC2626]">
+              Thoát Admin
+            </button>
+          </div>
+
+          <!-- 4 ADMIN SUB-TABS -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${subTabs.map(t => {
+              const active = state.adminSubTab === t.id;
+              return `
+                <button onclick="setAdminSubTab('${t.id}')" class="shrink-0 px-3 py-2 rounded-full text-[12px] font-extrabold flex items-center gap-1.5 transition-all ${active ? 'bg-[#1C1C1E] text-white' : 'bg-white text-[#71717A] border border-[#ECEAE4]'}">
+                  <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>
+                  <span>${t.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </header>
+
+        <div class="p-4">
+          ${state.adminSubTab === 'sessions-mgr' ? renderAdminSessionsManager() :
+            state.adminSubTab === 'sets-mgr' ? renderAdminSetsManager() :
+            state.adminSubTab === 'finance' ? renderAdminFinanceManager() :
+            renderAdminSettingsAndBackup()}
+        </div>
+      `;
+    }
+
+    function quickFillAdmin() {
+      const u = document.getElementById('admin-user-input');
+      const p = document.getElementById('admin-pass-input');
+      if (u) u.value = state.adminCredentials.username;
+      if (p) p.value = state.adminCredentials.password;
+      showToast('Đã điền thông tin tài khoản Admin');
+    }
+
+    function submitAdminLogin() {
+      const u = (document.getElementById('admin-user-input')?.value || '').trim();
+      const p = (document.getElementById('admin-pass-input')?.value || '').trim();
+      if (u === state.adminCredentials.username && p === state.adminCredentials.password) {
+        state.isAdminLoggedIn = true;
+        saveState();
+        showToast('Đăng nhập Admin thành công!', 'success');
+        renderCurrentTab();
+      } else {
+        showToast('Sai tên đăng nhập hoặc mật khẩu Admin!', 'info');
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdminLoggedIn = false;
+      saveState();
+      showToast('Đã đăng xuất khỏi quyền Admin');
+      renderCurrentTab();
+    }
+
+    function setAdminSubTab(sub) {
+      state.adminSubTab = sub;
+      renderCurrentTab();
+    }
+
+    // --- ADMIN SUBTAB 1: BUỔI ĐÁNH & CHỐT CHỖ ---
+    function renderAdminSessionsManager() {
+      return `
+        <div class="space-y-4 animate-fade-in">
+          <button onclick="openSessionWizard()" class="w-full py-3.5 px-5 rounded-full bg-[#F36523] hover:bg-[#DC5313] text-white font-extrabold text-[15px] shadow-orange flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            <span>+ Đăng tuyển mới</span>
+          </button>
+
+          ${state.sessions.length === 0 ? `
+            <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-7 text-center shadow-card">
+              <p class="text-[15px] font-extrabold text-[#1C1C1E] mb-1">Chưa có buổi đánh nào</p>
+              <p class="text-[13px] text-[#71717A] mb-4">Bấm "+ Đăng tuyển mới" ở trên để tạo buổi tuyển vãng lai đầu tiên cho CLB.</p>
+              <button onclick="createQuickSampleSession()" class="px-4 py-2.5 rounded-full bg-[#F7F6F2] text-[12.5px] font-bold text-[#52525B]">
+                Tạo 1 kèo mẫu Sân 15A Lê Lợi
+              </button>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${state.sessions.map(s => {
+                const rem = getRemainingSlots(s);
+                const firstShift = (s.shifts && s.shifts[0]) || { start: '18:30', end: '20:30' };
+                return `
+                  <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <div>
+                        <span class="text-[11px] font-extrabold uppercase text-[#F36523]">${POST_TYPES[s.type]?.label || 'Khách vãng lai'}</span>
+                        <h3 class="text-[16px] font-extrabold text-[#1C1C1E]">${escapeHtml(s.courtName)}</h3>
+                        <p class="text-[12px] text-[#71717A]">${escapeHtml(s.dateFull)} · ${firstShift.start} – ${firstShift.end}</p>
+                      </div>
+                      <select onchange="changeSessionStatus('${s.id}', this.value)" class="bg-[#F7F6F2] border border-[#ECEAE4] rounded-full px-3 py-1.5 text-[11.5px] font-extrabold text-[#1C1C1E] focus:outline-none">
+                        <option value="open" ${s.status === 'open' ? 'selected' : ''}>🟢 Đang mở</option>
+                        <option value="closed" ${s.status === 'closed' ? 'selected' : ''}>🟠 Chốt sổ</option>
+                        <option value="completed" ${s.status === 'completed' ? 'selected' : ''}>⚫ Hoàn thành</option>
+                      </select>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 my-3">
+                      <button onclick="openAddManualPlayerModal('${s.id}')" class="px-3 py-1.5 rounded-full bg-[#FFF1EA] text-[#F36523] text-[12px] font-extrabold flex items-center gap-1">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Thêm khách
+                      </button>
+                      <button onclick="openSessionWizard('${s.id}')" class="px-3 py-1.5 rounded-full bg-[#F7F6F2] text-[#1C1C1E] text-[12px] font-bold flex items-center gap-1">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Sửa kèo
+                      </button>
+                      <button onclick="goToManageSetsForSession('${s.id}')" class="px-3 py-1.5 rounded-full bg-[#EBF2FF] text-[#2563EB] text-[12px] font-bold flex items-center gap-1">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Ghi set (${(s.sets || []).length})
+                      </button>
+                      <button onclick="deleteSession('${s.id}')" class="px-3 py-1.5 rounded-full bg-[#FEE2E2] text-[#DC2626] text-[12px] font-bold">
+                        Xóa
+                      </button>
+                    </div>
+
+                    <div class="pt-3 border-t border-[#ECEAE4]">
+                      <div class="flex items-center justify-between text-[12px] font-bold text-[#71717A] mb-2">
+                        <span>Danh sách tham gia (${(s.players || []).length}/${s.slotsNeeded} · Còn ${rem} chỗ)</span>
+                        <span>Bấm để đổi thu tiền</span>
+                      </div>
+                      ${(s.players || []).length === 0 ? `
+                        <p class="text-[12.5px] text-[#71717A] italic">Chưa có người chơi đăng ký.</p>
+                      ` : `
+                        <div class="space-y-1.5">
+                          ${s.players.map((p, idx) => `
+                            <div class="flex items-center justify-between bg-[#F7F6F2] px-3 py-2 rounded-xl">
+                              <div class="min-w-0 pr-2">
+                                <div class="text-[13px] font-bold text-[#1C1C1E] truncate">${idx + 1}. ${escapeHtml(p.name)} <span class="font-normal text-[#71717A]">(${p.gender} · ${p.level})</span></div>
+                                ${p.note ? `<div class="text-[11px] text-[#71717A] truncate">${escapeHtml(p.note)}</div>` : ''}
+                              </div>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="togglePlayerPaid('${s.id}', '${p.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-colors ${p.paid ? 'bg-[#16A34A] text-white' : 'bg-white border border-[#ECEAE4] text-[#71717A]'}">
+                                  ${p.paid ? 'Đã thu' : 'Chưa thu'}
+                                </button>
+                                <button onclick="removePlayerFromSession('${s.id}', '${p.id}')" aria-label="Xóa khách" class="w-7 h-7 rounded-full bg-white text-[#DC2626] flex items-center justify-center border border-[#ECEAE4]">
+                                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      `}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function changeSessionStatus(sessionId, newStatus) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      s.status = newStatus;
+      saveState();
+      showToast('Đã cập nhật trạng thái buổi đánh', 'success');
+      renderCurrentTab();
+    }
+
+    function togglePlayerPaid(sessionId, playerId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      const p = (s.players || []).find(item => item.id === playerId);
+      if (p) {
+        p.paid = !p.paid;
+        saveState();
+        showToast(p.paid ? `Đã xác nhận thu tiền của ${p.name}` : `Đã chuyển ${p.name} về chưa thu`, 'success');
+        renderCurrentTab();
+      }
+    }
+
+    function removePlayerFromSession(sessionId, playerId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      s.players = (s.players || []).filter(p => p.id !== playerId);
+      saveState();
+      showToast('Đã xóa người chơi khỏi danh sách');
+      renderCurrentTab();
+    }
+
+    function deleteSession(sessionId) {
+      state.sessions = state.sessions.filter(s => s.id !== sessionId);
+      saveState();
+      showToast('Đã xóa buổi đánh');
+      renderCurrentTab();
+    }
+
+    function openAddManualPlayerModal(sessionId) {
+      openModal(`
+        <div class="p-5">
+          <div class="w-10 h-1 bg-[#ECEAE4] rounded-full mx-auto mb-4"></div>
+          <h3 class="text-[18px] font-extrabold text-[#1C1C1E] mb-1">Thêm khách thủ công</h3>
+          <p class="text-[12.5px] text-[#71717A] mb-4">Dành cho khách nhắn tin đăng ký qua Zalo / Facebook.</p>
+          <form onsubmit="event.preventDefault(); submitManualPlayer('${sessionId}')" class="space-y-3 mb-2">
+            <div>
+              <label class="block text-[12px] font-bold text-[#71717A] mb-1">Tên khách chơi *</label>
+              <input id="manual-p-name" type="text" placeholder="VD: Anh Hưng (Zalo)" class="w-full bg-[#F7F6F2] rounded-xl px-3.5 py-2.5 font-bold text-[14px]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[12px] font-bold text-[#71717A] mb-1">Giới tính</label>
+                <select id="manual-p-gender" class="w-full bg-[#F7F6F2] rounded-xl px-3 py-2.5 font-bold text-[14px]">
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[12px] font-bold text-[#71717A] mb-1">Trình độ</label>
+                <select id="manual-p-level" class="w-full bg-[#F7F6F2] rounded-xl px-3 py-2.5 font-bold text-[14px]">
+                  ${['Newbie', 'Y', 'TBY', 'TB-', 'TB', 'TB+', 'K', 'K+'].map(l => `<option value="${l}">${l}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[12px] font-bold text-[#71717A] mb-1">Ghi chú</label>
+              <input id="manual-p-note" type="text" placeholder="VD: Đã cọc chuyển khoản" class="w-full bg-[#F7F6F2] rounded-xl px-3.5 py-2.5 text-[13.5px]" />
+            </div>
+            <label class="flex items-center gap-2 pt-1 cursor-pointer">
+              <input id="manual-p-paid" type="checkbox" class="w-4 h-4 accent-[#F36523]" />
+              <span class="text-[13px] font-bold text-[#1C1C1E]">Đánh dấu đã thu tiền luôn</span>
+            </label>
+            <button type="submit" class="w-full py-3.5 rounded-full bg-[#F36523] text-white font-extrabold text-[14.5px] mt-2">
+              Thêm vào danh sách sân
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitManualPlayer(sessionId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      const name = (document.getElementById('manual-p-name')?.value || '').trim();
+      if (!name) {
+        showToast('Vui lòng nhập tên người chơi!', 'info');
+        return;
+      }
+      const gender = document.getElementById('manual-p-gender').value;
+      const level = document.getElementById('manual-p-level').value;
+      const note = document.getElementById('manual-p-note').value.trim();
+      const paid = document.getElementById('manual-p-paid').checked;
+
+      if (!s.players) s.players = [];
+      s.players.push({
+        id: 'pl-' + Date.now(),
+        userId: null,
+        name,
+        gender,
+        level,
+        note,
+        paid,
+        bookedAt: 'Admin thêm'
+      });
+
+      saveState();
+      forceCloseModal();
+      showToast(`Đã thêm ${name} vào danh sách sân!`, 'success');
+      renderCurrentTab();
+    }
+
+    function goToManageSetsForSession(sessionId) {
+      state.selectedAdminSessionId = sessionId;
+      state.adminSubTab = 'sets-mgr';
+      renderCurrentTab();
+    }
+
+    // --- ADMIN SUBTAB 2: QUẢN LÍ SET ĐÃ ĐÁNH & XẾP CẶP ---
+    let setFormDraft = {
+      t1p1: '', t1p2: '',
+      t2p1: '', t2p2: '',
+      score1: 21, score2: 18,
+      shuttleType: 'Cầu mới - 1 trái',
+      shuttleBrand: 'S90'
+    };
+
+    function renderAdminSetsManager() {
+      if (state.sessions.length === 0) {
+        return `
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-7 text-center shadow-card">
+            <p class="text-[15px] font-bold text-[#1C1C1E] mb-1">Chưa có buổi đánh để ghi Set</p>
+            <p class="text-[13px] text-[#71717A] mb-4">Hãy tạo buổi đánh trước trong mục "Buổi & Chốt chỗ".</p>
+            <button onclick="setAdminSubTab('sessions-mgr')" class="px-5 py-2.5 rounded-full bg-[#F36523] text-white text-[13px] font-bold">Tạo buổi đánh ngay</button>
+          </div>
+        `;
+      }
+
+      const activeSession = state.sessions.find(s => s.id === state.selectedAdminSessionId) || state.sessions[0];
+      const players = activeSession.players || [];
+      const sets = activeSession.sets || [];
+
+      const newShuttlesCount = sets.filter(st => st.shuttleType.includes('Cầu mới')).length;
+      const oldShuttlesCount = sets.filter(st => st.shuttleType.includes('Cầu cũ')).length;
+
+      return `
+        <div class="space-y-4 animate-fade-in">
+          <!-- Session Picker -->
+          <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-3.5 shadow-card">
+            <label class="block text-[11px] font-extrabold uppercase text-[#71717A] mb-1.5">Chọn buổi đánh đang quản lý</label>
+            <select onchange="state.selectedAdminSessionId = this.value; renderCurrentTab()" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-xl px-3.5 py-2.5 font-extrabold text-[14px] text-[#1C1C1E] focus:outline-none">
+              ${state.sessions.map(s => `<option value="${s.id}" ${s.id === activeSession.id ? 'selected' : ''}>${escapeHtml(s.courtName)} (${escapeHtml(s.dateFull)})</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Quick Pair Randomizer / Balancer -->
+          <div class="bg-[#FFF1EA] rounded-[22px] border border-[#F36523]/25 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-[14.5px] font-extrabold text-[#1C1C1E]">Xếp cặp nhanh trên sân</h3>
+                <p class="text-[11.5px] text-[#9A3412]">Tự động chọn 4 người từ danh sách (${players.length} khách)</p>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="autoPairPlayers('${activeSession.id}', 'random')" class="px-3 py-1.5 rounded-full bg-white text-[#1C1C1E] text-[11.5px] font-extrabold shadow-sm">
+                  🎲 Ngẫu nhiên
+                </button>
+                <button onclick="autoPairPlayers('${activeSession.id}', 'balanced')" class="px-3 py-1.5 rounded-full bg-[#F36523] text-white text-[11.5px] font-extrabold shadow-sm">
+                  ⚖️ Cân trình
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Record New Set -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+            <h3 class="text-[15px] font-extrabold text-[#1C1C1E] mb-3">Ghi nhận Set #${sets.length + 1}</h3>
+
+            <datalist id="session-players-datalist">
+              ${players.map(p => `<option value="${escapeHtml(p.name)}"></option>`).join('')}
+            </datalist>
+
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+              <div class="bg-[#F7F6F2] p-3 rounded-2xl space-y-2">
+                <div class="text-[11.5px] font-extrabold text-[#2563EB] uppercase">Đội 1</div>
+                <input list="session-players-datalist" value="${escapeHtml(setFormDraft.t1p1)}" oninput="setFormDraft.t1p1=this.value" placeholder="VĐV 1..." class="w-full bg-white rounded-xl px-2.5 py-2 text-[12.5px] font-bold" />
+                <input list="session-players-datalist" value="${escapeHtml(setFormDraft.t1p2)}" oninput="setFormDraft.t1p2=this.value" placeholder="VĐV 2 (đôi)..." class="w-full bg-white rounded-xl px-2.5 py-2 text-[12.5px] font-bold" />
+                <div>
+                  <label class="text-[11px] text-[#71717A] block mb-0.5">Điểm Đội 1</label>
+                  <input type="number" value="${setFormDraft.score1}" oninput="setFormDraft.score1=parseInt(this.value,10)||0" class="w-full bg-white rounded-xl px-3 py-2 text-center font-extrabold text-[16px] text-[#1C1C1E]" />
+                </div>
+              </div>
+
+              <div class="bg-[#F7F6F2] p-3 rounded-2xl space-y-2">
+                <div class="text-[11.5px] font-extrabold text-[#F36523] uppercase">Đội 2</div>
+                <input list="session-players-datalist" value="${escapeHtml(setFormDraft.t2p1)}" oninput="setFormDraft.t2p1=this.value" placeholder="VĐV 3..." class="w-full bg-white rounded-xl px-2.5 py-2 text-[12.5px] font-bold" />
+                <input list="session-players-datalist" value="${escapeHtml(setFormDraft.t2p2)}" oninput="setFormDraft.t2p2=this.value" placeholder="VĐV 4 (đôi)..." class="w-full bg-white rounded-xl px-2.5 py-2 text-[12.5px] font-bold" />
+                <div>
+                  <label class="text-[11px] text-[#71717A] block mb-0.5">Điểm Đội 2</label>
+                  <input type="number" value="${setFormDraft.score2}" oninput="setFormDraft.score2=parseInt(this.value,10)||0" class="w-full bg-white rounded-xl px-3 py-2 text-center font-extrabold text-[16px] text-[#1C1C1E]" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Shuttle Consumption -->
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
+              <div>
+                <label class="block text-[11px] font-bold text-[#71717A] mb-1">Tiêu hao cầu set này</label>
+                <select onchange="setFormDraft.shuttleType=this.value" class="w-full bg-[#F7F6F2] rounded-xl px-3 py-2.5 text-[12.5px] font-bold text-[#1C1C1E]">
+                  <option value="Cầu mới - 1 trái" ${setFormDraft.shuttleType === 'Cầu mới - 1 trái' ? 'selected' : ''}>Cầu mới - 1 trái</option>
+                  <option value="Cầu cũ 2nd - 1 trái" ${setFormDraft.shuttleType === 'Cầu cũ 2nd - 1 trái' ? 'selected' : ''}>Cầu cũ 2nd - 1 trái</option>
+                  <option value="Không tốn cầu mới" ${setFormDraft.shuttleType === 'Không tốn cầu mới' ? 'selected' : ''}>Không tốn cầu mới</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#71717A] mb-1">Loại cầu sử dụng</label>
+                <input type="text" value="${escapeHtml(setFormDraft.shuttleBrand)}" oninput="setFormDraft.shuttleBrand=this.value" placeholder="VD: S90, D45..." class="w-full bg-[#F7F6F2] rounded-xl px-3 py-2.5 text-[12.5px] font-bold text-[#1C1C1E]" />
+              </div>
+            </div>
+
+            <button onclick="recordNewSet('${activeSession.id}')" class="w-full py-3.5 rounded-full bg-[#1C1C1E] hover:bg-black text-white font-extrabold text-[14px] flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i> Lưu kết quả Set #${sets.length + 1}
+            </button>
+          </div>
+
+          <!-- Recorded Sets List -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-[14.5px] font-extrabold text-[#1C1C1E]">Danh sách Set đã đánh (${sets.length})</h3>
+              <span class="text-[11.5px] font-bold text-[#F36523]">${newShuttlesCount} mới · ${oldShuttlesCount} cũ</span>
+            </div>
+
+            ${sets.length === 0 ? `
+              <p class="text-[13px] text-[#71717A] text-center py-4">Chưa có set nào được ghi nhận trong buổi này.</p>
+            ` : `
+              <div class="space-y-2.5">
+                ${sets.map((st, idx) => {
+                  const t1Win = st.score1 > st.score2;
+                  const t2Win = st.score2 > st.score1;
+                  return `
+                    <div class="p-3.5 rounded-2xl bg-[#F7F6F2] border border-[#ECEAE4]">
+                      <div class="flex items-center justify-between text-[11px] font-bold text-[#71717A] mb-1.5">
+                        <span class="text-[#1C1C1E] font-extrabold">SET #${idx + 1}</span>
+                        <span>${escapeHtml(st.shuttleType)} (${escapeHtml(st.shuttleBrand)})</span>
+                        <button onclick="deleteSetItem('${activeSession.id}', '${st.id}')" class="text-[#DC2626] font-bold">Xóa</button>
+                      </div>
+                      <div class="flex items-center justify-between gap-2 text-[13px]">
+                        <div class="flex-1 ${t1Win ? 'font-extrabold text-[#16A34A]' : 'font-semibold text-[#1C1C1E]'}">
+                          ${t1Win ? '👑 ' : ''}${(st.team1 || []).join(' & ')}
+                        </div>
+                        <div class="px-3 py-1 rounded-xl bg-white border border-[#ECEAE4] font-extrabold text-[14px] text-[#1C1C1E] shrink-0">
+                          ${st.score1} – ${st.score2}
+                        </div>
+                        <div class="flex-1 text-right ${t2Win ? 'font-extrabold text-[#16A34A]' : 'font-semibold text-[#1C1C1E]'}">
+                          ${(st.team2 || []).join(' & ')}${t2Win ? ' 👑' : ''}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function autoPairPlayers(sessionId, mode) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s || (s.players || []).length < 2) {
+        showToast('Cần ít nhất 2-4 người trong danh sách sân để xếp cặp!', 'info');
+        return;
+      }
+
+      const levelRank = { 'Newbie': 1, 'Y': 2, 'TBY': 3, 'TB-': 4, 'TB': 5, 'TB+': 6, 'K': 7, 'K+': 8, 'Pro': 9 };
+      let pool = [...s.players];
+
+      if (mode === 'random') {
+        pool.sort(() => Math.random() - 0.5);
+        const picked = pool.slice(0, 4);
+        setFormDraft.t1p1 = picked[0]?.name || '';
+        setFormDraft.t1p2 = picked[1]?.name || '';
+        setFormDraft.t2p1 = picked[2]?.name || '';
+        setFormDraft.t2p2 = picked[3]?.name || '';
+      } else {
+        pool.sort((a, b) => (levelRank[a.level] || 3) - (levelRank[b.level] || 3));
+        const picked = pool.slice(0, 4);
+        if (picked.length >= 4) {
+          setFormDraft.t1p1 = picked[0].name;
+          setFormDraft.t1p2 = picked[3].name;
+          setFormDraft.t2p1 = picked[1].name;
+          setFormDraft.t2p2 = picked[2].name;
+        } else {
+          setFormDraft.t1p1 = picked[0]?.name || '';
+          setFormDraft.t1p2 = '';
+          setFormDraft.t2p1 = picked[1]?.name || '';
+          setFormDraft.t2p2 = '';
+        }
+      }
+
+      showToast(mode === 'balanced' ? 'Đã ghép cặp cân trình tự động!' : 'Đã bốc thăm ngẫu nhiên 4 VĐV!', 'success');
+      renderCurrentTab();
+    }
+
+    function recordNewSet(sessionId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      const t1 = [setFormDraft.t1p1.trim(), setFormDraft.t1p2.trim()].filter(Boolean);
+      const t2 = [setFormDraft.t2p1.trim(), setFormDraft.t2p2.trim()].filter(Boolean);
+      if (t1.length === 0 || t2.length === 0) {
+        showToast('Vui lòng nhập ít nhất 1 VĐV cho mỗi đội!', 'info');
+        return;
+      }
+
+      if (!s.sets) s.sets = [];
+      s.sets.push({
+        id: 'set-' + Date.now(),
+        team1: t1,
+        team2: t2,
+        score1: setFormDraft.score1,
+        score2: setFormDraft.score2,
+        shuttleType: setFormDraft.shuttleType,
+        shuttleBrand: setFormDraft.shuttleBrand.trim() || 'S90'
+      });
+
+      saveState();
+      showToast(`Đã lưu kết quả Set #${s.sets.length}!`, 'success');
+      renderCurrentTab();
+    }
+
+    function deleteSetItem(sessionId, setId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      s.sets = (s.sets || []).filter(st => st.id !== setId);
+      saveState();
+      showToast('Đã xóa set đấu');
+      renderCurrentTab();
+    }
+
+    // --- ADMIN SUBTAB 3: THU CHI & TỔNG KẾT ---
+    function renderAdminFinanceManager() {
+      if (state.sessions.length === 0) {
+        return `
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-7 text-center shadow-card">
+            <p class="text-[15px] font-bold text-[#1C1C1E] mb-1">Chưa có dữ liệu buổi đánh để thống kê</p>
+            <p class="text-[13px] text-[#71717A]">Hãy tạo buổi đánh trước để xem báo cáo thu chi tự động.</p>
+          </div>
+        `;
+      }
+
+      const s = state.sessions.find(item => item.id === state.selectedAdminSessionId) || state.sessions[0];
+      const players = s.players || [];
+      const sets = s.sets || [];
+
+      const menCount = players.filter(p => p.gender === 'Nam').length;
+      const womenCount = players.filter(p => p.gender === 'Nữ').length;
+
+      let expectedRevenue = 0;
+      let collectedRevenue = 0;
+
+      players.forEach(p => {
+        const fee = s.priceType === 'paid' ? (p.gender === 'Nam' ? s.malePrice : s.femalePrice) : 0;
+        expectedRevenue += fee;
+        if (p.paid) collectedRevenue += fee;
+      });
+
+      const newShuttles = sets.filter(st => st.shuttleType.includes('Cầu mới')).length;
+      const oldShuttles = sets.filter(st => st.shuttleType.includes('Cầu cũ')).length;
+
+      if (!s.expenses) s.expenses = { courtCost: 0, shuttleCost: 0 };
+      const totalExpense = (s.expenses.courtCost || 0) + (s.expenses.shuttleCost || 0);
+      const netProfit = collectedRevenue - totalExpense;
+
+      return `
+        <div class="space-y-4 animate-fade-in">
+          <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-3.5 shadow-card">
+            <label class="block text-[11px] font-extrabold uppercase text-[#71717A] mb-1.5">Báo cáo tổng kết buổi</label>
+            <select onchange="state.selectedAdminSessionId = this.value; renderCurrentTab()" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-xl px-3.5 py-2.5 font-extrabold text-[14px] text-[#1C1C1E]">
+              ${state.sessions.map(item => `<option value="${item.id}" ${item.id === s.id ? 'selected' : ''}>${escapeHtml(item.courtName)} (${escapeHtml(item.dateFull)})</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-4 shadow-card">
+              <div class="text-[11px] font-bold text-[#71717A] uppercase">Tổng người tham gia</div>
+              <div class="text-[24px] font-extrabold text-[#1C1C1E] mt-1">${players.length} <span class="text-[13px] font-semibold text-[#71717A]">người</span></div>
+              <div class="text-[12px] font-bold text-[#2563EB] mt-0.5">${menCount} Nam · <span class="text-[#EC4899]">${womenCount} Nữ</span></div>
+            </div>
+            <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-4 shadow-card">
+              <div class="text-[11px] font-bold text-[#71717A] uppercase">Set & Cầu tiêu hao</div>
+              <div class="text-[24px] font-extrabold text-[#F36523] mt-1">${sets.length} <span class="text-[13px] font-semibold text-[#71717A]">set</span></div>
+              <div class="text-[12px] font-bold text-[#1C1C1E] mt-0.5">${newShuttles} cầu mới · ${oldShuttles} cũ</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card space-y-3">
+            <h3 class="text-[15px] font-extrabold text-[#1C1C1E]">Đối soát Thu – Chi thực tế</h3>
+
+            <div class="flex items-center justify-between text-[13.5px] py-1">
+              <span class="text-[#71717A]">Tổng tiền vé dự kiến:</span>
+              <span class="font-bold text-[#1C1C1E]">${expectedRevenue}k</span>
+            </div>
+            <div class="flex items-center justify-between text-[13.5px] py-1 border-b border-[#ECEAE4] pb-3">
+              <span class="text-[#71717A]">Thực tế đã thu từ khách:</span>
+              <span class="font-extrabold text-[#16A34A] text-[16px]">${collectedRevenue}k</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="bg-[#F7F6F2] p-3 rounded-2xl">
+                <label class="text-[11.5px] font-bold text-[#71717A] block mb-1">Chi tiền thuê sân (k)</label>
+                <input type="number" value="${s.expenses.courtCost}" oninput="updateSessionExpense('${s.id}', 'courtCost', this.value)" class="w-full bg-white rounded-xl px-3 py-2 font-extrabold text-[15px] text-[#1C1C1E]" />
+              </div>
+              <div class="bg-[#F7F6F2] p-3 rounded-2xl">
+                <label class="text-[11.5px] font-bold text-[#71717A] block mb-1">Chi tiền ống cầu (k)</label>
+                <input type="number" value="${s.expenses.shuttleCost}" oninput="updateSessionExpense('${s.id}', 'shuttleCost', this.value)" class="w-full bg-white rounded-xl px-3 py-2 font-extrabold text-[15px] text-[#1C1C1E]" />
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl ${netProfit >= 0 ? 'bg-[#E8F8EE]' : 'bg-[#FEE2E2]'} flex items-center justify-between">
+              <div>
+                <div class="text-[11.5px] font-bold ${netProfit >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'}">
+                  ${netProfit >= 0 ? 'Dư quỹ buổi đánh (Lãi)' : 'Chủ sân cần bù thêm'}
+                </div>
+                <div class="text-[12px] text-[#52525B]">Thu ${collectedRevenue}k – Chi ${totalExpense}k</div>
+              </div>
+              <div class="text-[22px] font-extrabold ${netProfit >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'}">
+                ${netProfit >= 0 ? '+' + netProfit + 'k' : netProfit + 'k'}
+              </div>
+            </div>
+          </div>
+
+          <button onclick="copyFinanceSummaryReport('${s.id}')" class="w-full py-3.5 rounded-full bg-[#F36523] hover:bg-[#DC5313] text-white font-extrabold text-[14.5px] shadow-orange flex items-center justify-center gap-2">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy báo cáo tổng kết gửi Zalo / FB</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function updateSessionExpense(sessionId, key, val) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      if (!s.expenses) s.expenses = { courtCost: 0, shuttleCost: 0 };
+      s.expenses[key] = Math.max(0, parseInt(val, 10) || 0);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function copyFinanceSummaryReport(sessionId) {
+      const s = state.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+      const players = s.players || [];
+      const sets = s.sets || [];
+      const men = players.filter(p => p.gender === 'Nam').length;
+      const women = players.filter(p => p.gender === 'Nữ').length;
+      let collected = 0;
+      players.forEach(p => {
+        if (p.paid && s.priceType === 'paid') {
+          collected += p.gender === 'Nam' ? s.malePrice : s.femalePrice;
+        }
+      });
+      const newShuttles = sets.filter(st => st.shuttleType.includes('Cầu mới')).length;
+      const oldShuttles = sets.filter(st => st.shuttleType.includes('Cầu cũ')).length;
+      const exp = (s.expenses?.courtCost || 0) + (s.expenses?.shuttleCost || 0);
+      const net = collected - exp;
+
+      const report = [
+        `📊 TỔNG KẾT BUỔI ĐÁNH - KAIZ BADMINTON CLUB`,
+        `📍 Sân: ${s.courtName} (${s.dateFull})`,
+        `👥 Quân số: ${players.length} người (${men} Nam · ${women} Nữ)`,
+        `🏸 Số set đã đánh: ${sets.length} set (Dùng ${newShuttles} cầu mới, ${oldShuttles} cầu cũ)`,
+        `💰 Thực thu: ${collected}k | Tổng chi: ${exp}k | Chênh lệch: ${net >= 0 ? '+' + net : net}k`,
+        `Cảm ơn anh em đã tham gia nhiệt tình! Hẹn gặp lại buổi tới 🔥`
+      ].join('\n');
+
+      const temp = document.createElement('textarea');
+      temp.value = report;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast('Đã sao chép báo cáo tổng kết chuẩn đẹp!', 'success');
+    }
+
+    // --- ADMIN SUBTAB 4: CÀI ĐẶT & SAO LƯU ---
+    function renderAdminSettingsAndBackup() {
+      return `
+        <div class="space-y-4 animate-fade-in">
+          <!-- Member Posting Permission Toggle -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-[14.5px] font-extrabold text-[#1C1C1E]">Cho phép thành viên tự đăng kèo</h3>
+              <p class="text-[12px] text-[#71717A] mt-0.5">Khi bật, thành viên đã đăng nhập có thể đăng bài giao lưu / pass sân.</p>
+            </div>
+            <button type="button" onclick="state.allowMemberPost=!state.allowMemberPost; saveState(); renderCurrentTab(); showToast(state.allowMemberPost ? 'Đã bật quyền đăng kèo cho thành viên' : 'Chỉ Admin được phép đăng kèo')" class="w-12 h-7 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${state.allowMemberPost ? 'bg-[#F36523] justify-end' : 'bg-[#D4D4D8] justify-start'}">
+              <span class="w-6 h-6 rounded-full bg-white shadow-sm block"></span>
+            </button>
+          </div>
+
+          <!-- Change Admin Password -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+            <h3 class="text-[15px] font-extrabold text-[#1C1C1E] mb-2">Đổi mật khẩu Admin</h3>
+            <div class="flex gap-2">
+              <input id="new-admin-pass" type="text" placeholder="Nhập mật khẩu Admin mới..." class="flex-1 bg-[#F7F6F2] border border-[#ECEAE4] rounded-xl px-3.5 py-2.5 text-[13.5px] font-bold" />
+              <button onclick="changeAdminPassword()" class="px-4 py-2.5 rounded-xl bg-[#1C1C1E] text-white text-[13px] font-bold shrink-0">Cập nhật</button>
+            </div>
+          </div>
+
+          <!-- Registered Members List -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+            <h3 class="text-[15px] font-extrabold text-[#1C1C1E] mb-2.5">Thành viên đã đăng ký (${state.members.length})</h3>
+            ${state.members.length === 0 ? `
+              <p class="text-[13px] text-[#71717A]">Chưa có tài khoản thành viên nào được tạo.</p>
+            ` : `
+              <div class="space-y-2">
+                ${state.members.map(m => `
+                  <div class="p-3 rounded-2xl bg-[#F7F6F2] flex items-center justify-between">
+                    <div>
+                      <div class="text-[13.5px] font-extrabold text-[#1C1C1E]">${escapeHtml(m.name)} <span class="font-normal text-[#71717A]">(${escapeHtml(m.phone)})</span></div>
+                      <div class="text-[11.5px] text-[#71717A]">${m.gender} · Trình ${m.level} · MK: ${escapeHtml(m.password)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="resetMemberPassword('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-[#ECEAE4] text-[11px] font-bold text-[#1C1C1E]">Reset MK</button>
+                      <button onclick="deleteMemberAccount('${m.id}')" class="px-2.5 py-1 rounded-lg bg-[#FEE2E2] text-[11px] font-bold text-[#DC2626]">Xóa</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- JSON Backup & Restore -->
+          <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card space-y-3">
+            <div>
+              <h3 class="text-[15px] font-extrabold text-[#1C1C1E]">Sao lưu & Khôi phục dữ liệu (JSON)</h3>
+              <p class="text-[12px] text-[#71717A]">Xuất toàn bộ dữ liệu buổi đánh, set đấu và tài khoản ra file để lưu trữ an toàn.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="exportBackupJson()" class="py-3 px-4 rounded-full bg-[#F36523] text-white font-extrabold text-[13px] flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i> Xuất file JSON
+              </button>
+              <label class="py-3 px-4 rounded-full bg-[#F7F6F2] border border-[#ECEAE4] text-[#1C1C1E] font-extrabold text-[13px] flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> Nhập file JSON
+                <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJson(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeAdminPassword() {
+      const val = (document.getElementById('new-admin-pass')?.value || '').trim();
+      if (val.length < 4) {
+        showToast('Mật khẩu mới cần ít nhất 4 ký tự!', 'info');
+        return;
+      }
+      state.adminCredentials.password = val;
+      saveState();
+      showToast('Đã đổi mật khẩu Admin thành công!', 'success');
+      renderCurrentTab();
+    }
+
+    function resetMemberPassword(memberId) {
+      const m = state.members.find(item => item.id === memberId);
+      if (!m) return;
+      m.password = '123456';
+      saveState();
+      showToast(`Đã đặt lại mật khẩu của ${m.name} thành 123456`, 'success');
+      renderCurrentTab();
+    }
+
+    function deleteMemberAccount(memberId) {
+      state.members = state.members.filter(m => m.id !== memberId);
+      if (state.currentUser && state.currentUser.id === memberId) {
+        state.currentUser = null;
+      }
+      saveState();
+      showToast('Đã xóa tài khoản thành viên');
+      renderCurrentTab();
+    }
+
+    function exportBackupJson() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kaiz-badminton-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải xuống file sao lưu JSON!', 'success');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.sessions)) {
+            state = { ...DEFAULT_STATE, ...parsed };
+            saveState();
+            showToast('Khôi phục dữ liệu từ file JSON thành công!', 'success');
+            renderCurrentTab();
+          } else {
+            showToast('File JSON không đúng định dạng KAIZ BADMINTON CLUB!', 'info');
+          }
+        } catch (err) {
+          showToast('Lỗi đọc file JSON!', 'info');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 11. LUỒNG 3 BƯỚC ĐĂNG TUYỂN MỚI / SỬA KÈO (FULL FLEXBOX + SAFE AREA)
+    // =========================================================================
+    function createDefaultWizardState(existingSession = null) {
+      if (existingSession) {
+        return {
+          editingId: existingSession.id,
+          step: 1,
+          type: existingSession.type || 'vang-lai',
+          courtName: existingSession.courtName || '',
+          courtAddress: existingSession.courtAddress || '',
+          scheduleMode: existingSession.scheduleMode || 'single',
+          quickDay: 'tomorrow',
+          recurringDays: ['T3', 'T5'],
+          calendarMonth: 11,
+          calendarYear: 2026,
+          selectedDay: 14,
+          shifts: existingSession.shifts ? JSON.parse(JSON.stringify(existingSession.shifts)) : [{ start: '18:30', end: '20:30' }],
+          levels: [...(existingSession.levels || ['Newbie', 'Y'])],
+          playStyle: existingSession.playStyle || 'Đánh đôi',
+          priceType: existingSession.priceType || 'paid',
+          malePrice: existingSession.malePrice ?? 44,
+          femalePrice: existingSession.femalePrice ?? 40,
+          equalPrice: !!existingSession.equalPrice,
+          slotsNeeded: existingSession.slotsNeeded || 6,
+          shuttleInfo: existingSession.shuttleInfo || 'Cầu S90 / D45 · 1 cầu/set · 5–6 set/buổi',
+          description: existingSession.description || '',
+          images: [...(existingSession.images || [])]
+        };
+      }
+
+      return {
+        editingId: null,
+        step: 1,
+        type: 'vang-lai',
+        courtName: 'Sân cầu lông 15A Lê Lợi',
+        courtAddress: '15A Lê Lợi, Phường Trà Vinh, Tỉnh Vĩnh Long · Sân 1 & 2',
+        scheduleMode: 'single',
+        quickDay: 'tomorrow',
+        recurringDays: ['T3', 'T5'],
+        calendarMonth: 11,
+        calendarYear: 2026,
+        selectedDay: 14,
+        shifts: [{ start: '18:30', end: '20:30' }],
+        levels: ['Newbie', 'Y'],
+        playStyle: 'Không nêu',
+        priceType: 'paid',
+        malePrice: 44,
+        femalePrice: 40,
+        equalPrice: false,
+        slotsNeeded: 6,
+        shuttleInfo: 'Cầu S90 / D45 · 1 cầu/set · 5–6 set/buổi',
+        description: '',
+        images: []
+      };
+    }
+
+    function openSessionWizard(editSessionId = null) {
+      const existing = editSessionId ? state.sessions.find(s => s.id === editSessionId) : null;
+      wizardState = createDefaultWizardState(existing);
+      renderSessionWizard();
+    }
+
+    function renderSessionWizard() {
+      const overlay = document.getElementById('overlay-screen');
+      const stepSubtitles = {
+        1: 'Bước 1/3 · Loại',
+        2: 'Bước 2/3 · Sân & giờ',
+        3: 'Bước 3/3 · Chi tiết'
+      };
+
+      overlay.innerHTML = `
+        <!-- HEADER + 3-SEGMENT ORANGE PROGRESS BAR -->
+        <header class="bg-[#F7F6F2] px-4 pb-2.5 safe-top-header">
+          <div class="flex items-center gap-3 mb-3">
+            <button onclick="closeOverlay()" aria-label="Đóng" class="w-10 h-10 rounded-full bg-white border border-[#ECEAE4] flex items-center justify-center text-[#1C1C1E] shadow-card active:scale-95">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div>
+              <h1 class="text-[17px] font-extrabold text-[#1C1C1E] leading-tight">${wizardState.editingId ? 'Chỉnh sửa kèo' : 'Đăng tuyển mới'}</h1>
+              <p class="text-[12px] text-[#71717A] font-medium">${stepSubtitles[wizardState.step]}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="h-1 rounded-full ${wizardState.step >= 1 ? 'bg-[#F36523]' : 'bg-[#E4E4E7]'}"></div>
+            <div class="h-1 rounded-full ${wizardState.step >= 2 ? 'bg-[#F36523]' : 'bg-[#E4E4E7]'}"></div>
+            <div class="h-1 rounded-full ${wizardState.step >= 3 ? 'bg-[#F36523]' : 'bg-[#E4E4E7]'}"></div>
+          </div>
+        </header>
+
+        <!-- WIZARD STEP CONTENT -->
+        <div class="flex-1 min-h-0 overflow-y-auto app-scroll px-4 pt-3 pb-6">
+          ${wizardState.step === 1 ? renderWizardStep1() : wizardState.step === 2 ? renderWizardStep2() : renderWizardStep3()}
+        </div>
+
+        <!-- BOTTOM BAR WITH SAFE AREA -->
+        <div class="px-4 flex items-center gap-3 z-30 safe-bottom-bar">
+          ${wizardState.step > 1 ? `
+            <button onclick="wizardState.step--; renderSessionWizard()" class="px-5 py-3.5 rounded-full bg-white border border-[#ECEAE4] text-[#1C1C1E] font-bold text-[14.5px] flex items-center justify-center gap-1.5 shadow-card">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <span>Lại</span>
+            </button>
+          ` : ''}
+
+          ${wizardState.step < 3 ? `
+            <button onclick="wizardNext()" class="flex-1 bg-[#F36523] hover:bg-[#DC5313] text-white font-extrabold text-[15px] py-3.5 px-6 rounded-full shadow-orange flex items-center justify-center gap-1.5">
+              <span>Tiếp tục</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          ` : `
+            <button onclick="publishWizardSession()" class="flex-1 bg-[#F36523] hover:bg-[#DC5313] text-white font-extrabold text-[15px] py-3.5 px-6 rounded-full shadow-orange flex items-center justify-center gap-2">
+              <i data-lucide="flame" class="w-4 h-4"></i>
+              <span>${wizardState.editingId ? 'Lưu thay đổi' : 'Đăng tuyển'}</span>
+            </button>
+          `}
+        </div>
+      `;
+
+      overlay.classList.remove('hidden');
+      lucide.createIcons({ root: overlay });
+    }
+
+    function renderWizardStep1() {
+      return `
+        <div class="animate-fade-in">
+          <h2 class="text-[22px] font-extrabold text-[#1C1C1E] tracking-tight mb-1">Bạn đang cần tuyển gì?</h2>
+          <p class="text-[13.5px] text-[#71717A] mb-5">Chọn loại nhu cầu sát nhất.</p>
+          <div class="space-y-3">
+            ${Object.values(POST_TYPES).map(t => {
+              const selected = wizardState.type === t.id;
+              return `
+                <button onclick="wizardState.type='${t.id}'; renderSessionWizard()" class="w-full p-4 rounded-[20px] border-2 text-left flex items-center justify-between transition-all ${selected ? 'bg-[#EEF4FF] border-[#2563EB] shadow-card' : 'bg-white border-[#ECEAE4]'}">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center ${selected ? 'bg-[#2563EB] text-white' : `${t.iconBg} ${t.iconColor}`}">
+                      <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <div class="text-[15.5px] font-extrabold text-[#1C1C1E]">${t.label}</div>
+                      <div class="text-[12.5px] text-[#71717A] mt-0.5">${t.subtitle}</div>
+                    </div>
+                  </div>
+                  ${selected ? `<i data-lucide="check" class="w-5 h-5 text-[#2563EB] stroke-[2.5]"></i>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWizardStep2() {
+      const daysOfWeek = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+      const monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+      const timeOptions = ['17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30'];
+
+      const daysInMonth = new Date(wizardState.calendarYear, wizardState.calendarMonth + 1, 0).getDate();
+      let firstDay = new Date(wizardState.calendarYear, wizardState.calendarMonth, 1).getDay();
+      firstDay = firstDay === 0 ? 6 : firstDay - 1;
+
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push(null);
+      for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+      return `
+        <div class="animate-fade-in space-y-5">
+          <!-- TÊN SÂN & ĐỊA CHỈ (KHÔNG CÓ MAP) -->
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A] mb-1.5">TÊN SÂN CHƠI *</label>
+              <input
+                type="text"
+                value="${escapeHtml(wizardState.courtName)}"
+                oninput="wizardState.courtName = this.value"
+                placeholder="VD: Sân cầu lông 15A Lê Lợi..."
+                class="w-full bg-white border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[14.5px] font-extrabold text-[#1C1C1E] focus:outline-none focus:border-[#F36523] shadow-card"
+              />
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+              ${COURT_SUGGESTIONS.map(cs => `
+                <button type="button" onclick="wizardState.courtName='${cs.name}'; wizardState.courtAddress='${cs.address}'; renderSessionWizard()" class="shrink-0 px-3 py-1.5 rounded-full text-[11.5px] font-bold border transition-colors ${wizardState.courtName === cs.name ? 'bg-[#FFF1EA] text-[#F36523] border-[#F36523]/40' : 'bg-white text-[#71717A] border-[#ECEAE4]'}">
+                  ${cs.name}
+                </button>
+              `).join('')}
+            </div>
+
+            <div>
+              <label class="block text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A] mb-1.5">ĐỊA CHỈ & SỐ SÂN CHI TIẾT</label>
+              <input
+                type="text"
+                value="${escapeHtml(wizardState.courtAddress)}"
+                oninput="wizardState.courtAddress = this.value"
+                placeholder="VD: 15A Lê Lợi, Phường Trà Vinh · Sân số 1 & 2"
+                class="w-full bg-white border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[13.5px] font-medium text-[#1C1C1E] focus:outline-none focus:border-[#F36523] shadow-card"
+              />
+            </div>
+          </div>
+
+          <!-- LỊCH CHƠI -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A]">LỊCH CHƠI</label>
+              <div class="bg-white p-1 rounded-full border border-[#ECEAE4] flex items-center">
+                <button type="button" onclick="wizardState.scheduleMode='single'; renderSessionWizard()" class="px-3.5 py-1 rounded-full text-[12px] font-bold ${wizardState.scheduleMode === 'single' ? 'bg-[#1C1C1E] text-white' : 'text-[#71717A]'}">Một buổi</button>
+                <button type="button" onclick="wizardState.scheduleMode='recurring'; renderSessionWizard()" class="px-3.5 py-1 rounded-full text-[12px] font-bold ${wizardState.scheduleMode === 'recurring' ? 'bg-[#1C1C1E] text-white' : 'text-[#71717A]'}">Định kỳ</button>
+              </div>
+            </div>
+
+            ${wizardState.scheduleMode === 'recurring' ? `
+              <div class="bg-white rounded-[22px] border border-[#ECEAE4] p-4 shadow-card">
+                <div class="text-[13px] font-bold text-[#1C1C1E] mb-2.5">Chọn ngày chơi cố định hàng tuần:</div>
+                <div class="grid grid-cols-7 gap-1.5">
+                  ${daysOfWeek.map(d => {
+                    const active = wizardState.recurringDays.includes(d);
+                    return `
+                      <button type="button" onclick="toggleWizardRecurringDay('${d}')" class="py-2.5 rounded-xl text-[12.5px] font-extrabold ${active ? 'bg-[#F36523] text-white' : 'bg-[#F7F6F2] text-[#1C1C1E]'}">
+                        ${d}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : `
+              <div class="flex items-center gap-2 mb-3">
+                <button type="button" onclick="wizardState.quickDay='today'; wizardState.calendarMonth=11; wizardState.selectedDay=13; renderSessionWizard()" class="px-4 py-2 rounded-full text-[13px] font-bold border ${wizardState.quickDay === 'today' ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]' : 'bg-white text-[#1C1C1E] border-[#ECEAE4]'}">Hôm nay</button>
+                <button type="button" onclick="wizardState.quickDay='tomorrow'; wizardState.calendarMonth=11; wizardState.selectedDay=14; renderSessionWizard()" class="px-4 py-2 rounded-full text-[13px] font-bold border ${wizardState.quickDay === 'tomorrow' ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]' : 'bg-white text-[#1C1C1E] border-[#ECEAE4]'}">Ngày mai</button>
+              </div>
+
+              <div class="bg-white rounded-[24px] border border-[#ECEAE4] p-4 shadow-card">
+                <div class="flex items-center justify-between mb-4">
+                  <button type="button" onclick="changeWizardMonth(-1)" class="w-8 h-8 rounded-full bg-[#F7F6F2] flex items-center justify-center text-[#1C1C1E]">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                  <div class="text-[15px] font-extrabold text-[#1C1C1E]">${monthNames[wizardState.calendarMonth]}, ${wizardState.calendarYear}</div>
+                  <button type="button" onclick="changeWizardMonth(1)" class="w-8 h-8 rounded-full bg-[#F7F6F2] flex items-center justify-center text-[#1C1C1E]">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div class="grid grid-cols-7 text-center mb-2">
+                  ${daysOfWeek.map(d => `<span class="text-[11px] font-bold text-[#71717A]">${d}</span>`).join('')}
+                </div>
+                <div class="grid grid-cols-7 gap-y-1.5 text-center">
+                  ${cells.map(day => {
+                    if (!day) return `<div></div>`;
+                    const isToday = wizardState.calendarMonth === 11 && wizardState.calendarYear === 2026 && day === 13;
+                    const isSelected = wizardState.selectedDay === day;
+                    return `
+                      <button type="button" onclick="wizardState.selectedDay=${day}; wizardState.quickDay=(${day}===13?'today':${day}===14?'tomorrow':'custom'); renderSessionWizard()" class="h-10 w-10 mx-auto rounded-xl text-[13.5px] font-bold flex flex-col items-center justify-center ${isSelected ? 'bg-[#F36523] text-white shadow-sm' : 'text-[#1C1C1E] hover:bg-[#F7F6F2]'}">
+                        <span>${day}</span>
+                        ${isToday ? `<span class="w-1 h-1 rounded-full ${isSelected ? 'bg-white' : 'bg-[#F36523]'} mt-0.5"></span>` : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `}
+          </div>
+
+          <!-- KHUNG GIỜ -->
+          <div>
+            <label class="block text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A] mb-2">KHUNG GIỜ</label>
+            <div class="space-y-2.5">
+              ${wizardState.shifts.map((sh, idx) => `
+                <div class="flex items-center gap-2">
+                  <div class="relative flex-1">
+                    <select onchange="wizardState.shifts[${idx}].start=this.value" class="w-full appearance-none bg-white border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[14.5px] font-bold text-[#1C1C1E]">
+                      ${timeOptions.map(t => `<option value="${t}" ${sh.start === t ? 'selected' : ''}>${t}</option>`).join('')}
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-[#71717A] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  </div>
+                  <span class="text-[#71717A] font-bold">→</span>
+                  <div class="relative flex-1">
+                    <select onchange="wizardState.shifts[${idx}].end=this.value" class="w-full appearance-none bg-white border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[14.5px] font-bold text-[#1C1C1E]">
+                      ${timeOptions.map(t => `<option value="${t}" ${sh.end === t ? 'selected' : ''}>${t}</option>`).join('')}
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-[#71717A] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  </div>
+                  ${wizardState.shifts.length > 1 ? `
+                    <button type="button" onclick="wizardState.shifts.splice(${idx}, 1); renderSessionWizard()" class="w-9 h-9 rounded-full bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center shrink-0">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" onclick="wizardState.shifts.push({start:'20:30', end:'22:30'}); renderSessionWizard()" class="mt-2.5 inline-flex items-center gap-1.5 text-[13.5px] font-extrabold text-[#9A3412]">
+              <i data-lucide="plus" class="w-4 h-4 text-[#F36523]"></i>
+              <span>Thêm ca</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleWizardRecurringDay(d) {
+      const idx = wizardState.recurringDays.indexOf(d);
+      if (idx >= 0) {
+        if (wizardState.recurringDays.length > 1) wizardState.recurringDays.splice(idx, 1);
+      } else {
+        wizardState.recurringDays.push(d);
+      }
+      renderSessionWizard();
+    }
+
+    function changeWizardMonth(delta) {
+      let m = wizardState.calendarMonth + delta;
+      let y = wizardState.calendarYear;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      wizardState.calendarMonth = m;
+      wizardState.calendarYear = y;
+      renderSessionWizard();
+    }
+
+    function renderWizardStep3() {
+      const playStyles = ['Không nêu', 'Đánh đơn', 'Đánh đôi', 'Cả hai'];
+      const selectedLvlNames = wizardState.levels
+        .map(code => SKILL_LEVELS.find(s => s.code === code)?.fullName || code)
+        .join(', ');
+
+      return `
+        <div class="animate-fade-in space-y-5">
+          <div>
+            <h2 class="text-[22px] font-extrabold text-[#1C1C1E] tracking-tight mb-0.5">Chi tiết buổi</h2>
+            <p class="text-[13.5px] text-[#71717A]">Trình độ, chi phí, số người & lời nhắn.</p>
+          </div>
+
+          <!-- TRÌNH ĐỘ PHÙ HỢP -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A]">TRÌNH ĐỘ PHÙ HỢP</label>
+              <button type="button" onclick="openSkillGuideModal()" class="text-[12px] font-semibold text-[#71717A] flex items-center gap-1">
+                <i data-lucide="info" class="w-3.5 h-3.5"></i> Giải thích
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2 mb-2">
+              ${SKILL_LEVELS.map(lvl => {
+                const active = wizardState.levels.includes(lvl.code);
+                return `
+                  <button type="button" onclick="toggleWizardLevel('${lvl.code}')" class="px-3.5 py-2 rounded-full text-[13px] font-bold border ${active ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]' : 'bg-white text-[#1C1C1E] border-[#ECEAE4]'}">
+                    ${lvl.code}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <p class="text-[12.5px] text-[#71717A]">Đã chọn: <span class="font-medium text-[#52525B]">${selectedLvlNames}</span></p>
+          </div>
+
+          <!-- HÌNH THỨC CHƠI -->
+          <div>
+            <label class="block text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A] mb-2">HÌNH THỨC CHƠI <span class="font-normal lowercase">(không bắt buộc)</span></label>
+            <div class="flex flex-wrap gap-2">
+              ${playStyles.map(ps => `
+                <button type="button" onclick="wizardState.playStyle='${ps}'; renderSessionWizard()" class="px-4 py-2 rounded-full text-[13px] font-bold border ${wizardState.playStyle === ps ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]' : 'bg-white text-[#1C1C1E] border-[#ECEAE4]'}">
+                  ${ps}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- CHI PHÍ -->
+          <div>
+            <label class="block text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A] mb-2">CHI PHÍ</label>
+            <div class="bg-white p-1 rounded-full border border-[#ECEAE4] grid grid-cols-3 mb-3">
+              ${[{ id: 'paid', label: 'Có phí' }, { id: 'free', label: 'Miễn phí' }, { id: 'tbd', label: 'Chưa chốt' }].map(tab => `
+                <button type="button" onclick="wizardState.priceType='${tab.id}'; renderSessionWizard()" class="py-2 rounded-full text-[13px] font-bold ${wizardState.priceType === tab.id ? 'bg-[#1C1C1E] text-white' : 'text-[#1C1C1E]'}">
+                  ${tab.label}
+                </button>
+              `).join('')}
+            </div>
+
+            ${wizardState.priceType === 'paid' ? `
+              ${wizardState.equalPrice ? `
+                <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-3.5 mb-3">
+                  <div class="flex items-center gap-1.5 text-[13px] font-bold text-[#1C1C1E] mb-2">
+                    <span class="w-2 h-2 rounded-full bg-[#F36523]"></span>
+                    <span>Đồng giá Nam & Nữ</span>
+                  </div>
+                  <div class="relative">
+                    <input type="number" value="${wizardState.malePrice}" oninput="wizardState.malePrice=parseInt(this.value,10)||0; wizardState.femalePrice=wizardState.malePrice" class="w-full bg-[#F7F6F2] rounded-xl px-4 py-2 text-right pr-7 font-bold text-[15px]" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-[#71717A]">k</span>
+                  </div>
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 gap-2.5 mb-3">
+                  <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-3.5">
+                    <div class="flex items-center gap-1.5 text-[13px] font-bold text-[#1C1C1E] mb-2">
+                      <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+                      <span>Nam</span>
+                    </div>
+                    <div class="relative">
+                      <input type="number" value="${wizardState.malePrice}" oninput="wizardState.malePrice=parseInt(this.value,10)||0" class="w-full bg-[#F7F6F2] rounded-xl px-3 py-2 text-right pr-7 font-bold text-[15px]" />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-[#71717A]">k</span>
+                    </div>
+                  </div>
+                  <div class="bg-white rounded-[20px] border border-[#ECEAE4] p-3.5">
+                    <div class="flex items-center gap-1.5 text-[13px] font-bold text-[#1C1C1E] mb-2">
+                      <span class="w-2 h-2 rounded-full bg-[#EC4899]"></span>
+                      <span>Nữ</span>
+                    </div>
+                    <div class="relative">
+                      <input type="number" value="${wizardState.femalePrice}" oninput="wizardState.femalePrice=parseInt(this.value,10)||0" class="w-full bg-[#F7F6F2] rounded-xl px-3 py-2 text-right pr-7 font-bold text-[15px]" />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-[#71717A]">k</span>
+                    </div>
+                  </div>
+                </div>
+              `}
+
+              <div class="flex items-center justify-between py-1">
+                <span class="text-[14px] font-bold text-[#1C1C1E]">Đồng giá nam & nữ</span>
+                <button type="button" onclick="wizardState.equalPrice=!wizardState.equalPrice; if(wizardState.equalPrice) wizardState.femalePrice=wizardState.malePrice; renderSessionWizard()" class="w-12 h-7 rounded-full p-0.5 transition-colors flex items-center ${wizardState.equalPrice ? 'bg-[#F36523] justify-end' : 'bg-[#D4D4D8] justify-start'}">
+                  <span class="w-6 h-6 rounded-full bg-white shadow-sm block"></span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- CẦN THÊM -->
+          <div>
+            <label class="block text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A] mb-2">CẦN THÊM</label>
+            <div class="inline-flex items-center justify-between bg-white border border-[#ECEAE4] rounded-full p-1.5 gap-6 shadow-card">
+              <button type="button" onclick="if(wizardState.slotsNeeded>1){wizardState.slotsNeeded--; renderSessionWizard()}" class="w-9 h-9 rounded-full bg-[#F7F6F2] text-[#1C1C1E] font-bold text-[18px] flex items-center justify-center">−</button>
+              <span class="text-[17px] font-extrabold text-[#1C1C1E] min-w-[20px] text-center">${wizardState.slotsNeeded}</span>
+              <button type="button" onclick="if(wizardState.slotsNeeded<30){wizardState.slotsNeeded++; renderSessionWizard()}" class="w-9 h-9 rounded-full bg-[#FFF1EA] text-[#F36523] font-bold text-[18px] flex items-center justify-center">+</button>
+            </div>
+          </div>
+
+          <!-- LOẠI CẦU DỰ KIẾN -->
+          <div>
+            <label class="block text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A] mb-1.5">LOẠI CẦU & SỐ SET DỰ KIẾN</label>
+            <input type="text" value="${escapeHtml(wizardState.shuttleInfo)}" oninput="wizardState.shuttleInfo=this.value" placeholder="VD: Cầu S90 / D45 · 1 cầu/set · 5–6 set/buổi" class="w-full bg-white border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[13.5px] font-bold text-[#1C1C1E]" />
+          </div>
+
+          <!-- LỜI NHẮN -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A]">LỜI NHẮN</label>
+              <span id="wiz-char-count" class="text-[11.5px] text-[#71717A]">${wizardState.description.length}/500</span>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-2">
+              <button type="button" onclick="wizardState.description=KAIZ_STANDARD_NOTE; renderSessionWizard()" class="shrink-0 px-3 py-1.5 rounded-full bg-[#FFF1EA] text-[#9A3412] text-[11.5px] font-bold">+ Chèn nội quy chuẩn KAIZ</button>
+              <button type="button" onclick="wizardState.description='“Tuyển thêm vãng lai đánh đôi trình TB - TB+.\\nSân thảm đẹp, cầu S90/D45. Vui lòng đến đúng giờ khởi động!”'; renderSessionWizard()" class="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#ECEAE4] text-[#1C1C1E] text-[11.5px] font-bold">+ Chèn mẫu giao lưu TB</button>
+            </div>
+            <textarea
+              maxlength="500"
+              rows="4"
+              oninput="wizardState.description=this.value; document.getElementById('wiz-char-count').textContent=this.value.length+'/500'"
+              placeholder="VD: Cần 2 nam đánh đôi, sân còn trống tới 21h..."
+              class="w-full bg-white border border-[#ECEAE4] rounded-[20px] p-3.5 text-[14px] text-[#1C1C1E] focus:outline-none focus:border-[#F36523] shadow-card"
+            >${escapeHtml(wizardState.description)}</textarea>
+          </div>
+
+          <!-- ẢNH (TUỲ CHỌN, TỐI ĐA 4, TỰ NÉN SANG BASE64) -->
+          <div>
+            <label class="block text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A] mb-1">ẢNH (TUỲ CHỌN, TỐI ĐA 4)</label>
+            <p class="text-[12.5px] text-[#71717A] mb-2.5">Ảnh sân hoặc buổi chơi giúp bài nổi bật hơn.</p>
+
+            <div class="flex flex-wrap gap-2.5 mb-2">
+              ${wizardState.images.map((img, i) => `
+                <div class="relative w-20 h-20 rounded-2xl overflow-hidden border border-[#ECEAE4]">
+                  <img src="${img}" class="w-full h-full object-cover" />
+                  <button type="button" onclick="wizardState.images.splice(${i},1); renderSessionWizard()" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center">
+                    <i data-lucide="x" class="w-3 h-3"></i>
+                  </button>
+                </div>
+              `).join('')}
+
+              ${wizardState.images.length < 4 ? `
+                <label class="w-24 h-24 rounded-2xl border-2 border-dashed border-[#D4D4D8] bg-white hover:border-[#F36523] flex flex-col items-center justify-center gap-1.5 text-[#9A3412] cursor-pointer">
+                  <i data-lucide="image" class="w-5 h-5 text-[#F36523]"></i>
+                  <span class="text-[12px] font-bold">Thêm ảnh</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleCompressedImageUpload(event)" />
+                </label>
+              ` : ''}
+            </div>
+            <p class="text-[11px] text-[#71717A] leading-relaxed">
+              Chỉ đăng ảnh bạn có quyền dùng và người trong ảnh đã đồng ý. Không đăng ảnh trẻ em khi chưa có sự đồng ý của cha mẹ, không đăng giấy tờ tuỳ thân.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleWizardLevel(code) {
+      if (code === 'Mọi trình độ') {
+        wizardState.levels = ['Mọi trình độ'];
+      } else {
+        wizardState.levels = wizardState.levels.filter(c => c !== 'Mọi trình độ');
+        const idx = wizardState.levels.indexOf(code);
+        if (idx >= 0) {
+          if (wizardState.levels.length > 1) wizardState.levels.splice(idx, 1);
+        } else {
+          wizardState.levels.push(code);
+        }
+      }
+      renderSessionWizard();
+    }
+
+    function handleCompressedImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          if (wizardState.images.length < 4) {
+            wizardState.images.push(compressedDataUrl);
+          }
+          renderSessionWizard();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function wizardNext() {
+      if (wizardState.step === 2 && !wizardState.courtName.trim()) {
+        showToast('Vui lòng nhập Tên sân chơi trước khi tiếp tục!', 'info');
+        return;
+      }
+      if (wizardState.step < 3) {
+        wizardState.step++;
+        renderSessionWizard();
+      }
+    }
+
+    function publishWizardSession() {
+      let dateLabel = 'NGÀY MAI';
+      let dateFull = `Ngày ${wizardState.selectedDay}/${wizardState.calendarMonth + 1}/${wizardState.calendarYear}`;
+
+      if (wizardState.scheduleMode === 'recurring') {
+        dateLabel = 'ĐỊNH KỲ';
+        dateFull = `Định kỳ ${wizardState.recurringDays.join(' · ')}`;
+      } else if (wizardState.quickDay === 'today') {
+        dateLabel = 'HÔM NAY';
+        dateFull = 'Hôm nay';
+      } else if (wizardState.quickDay === 'tomorrow') {
+        dateLabel = 'NGÀY MAI';
+        dateFull = `Ngày mai · ${wizardState.selectedDay}/${wizardState.calendarMonth + 1}`;
+      }
+
+      const payload = {
+        type: wizardState.type,
+        courtName: wizardState.courtName.trim() || 'Sân cầu lông 15A Lê Lợi',
+        courtAddress: wizardState.courtAddress.trim() || '15A Lê Lợi, Phường Trà Vinh',
+        scheduleMode: wizardState.scheduleMode,
+        dateLabel,
+        dateFull,
+        shifts: [...wizardState.shifts],
+        levels: wizardState.levels.length ? [...wizardState.levels] : ['Mọi trình độ'],
+        playStyle: wizardState.playStyle === 'Không nêu' ? 'Đánh đôi' : wizardState.playStyle,
+        priceType: wizardState.priceType,
+        malePrice: wizardState.malePrice,
+        femalePrice: wizardState.equalPrice ? wizardState.malePrice : wizardState.femalePrice,
+        equalPrice: wizardState.equalPrice,
+        slotsNeeded: wizardState.slotsNeeded,
+        shuttleInfo: wizardState.shuttleInfo.trim() || 'Cầu S90 / D45 · 1 cầu/set · 5–6 set/buổi',
+        description: wizardState.description.trim() || KAIZ_STANDARD_NOTE,
+        images: [...wizardState.images]
+      };
+
+      if (wizardState.editingId) {
+        const idx = state.sessions.findIndex(s => s.id === wizardState.editingId);
+        if (idx >= 0) {
+          state.sessions[idx] = { ...state.sessions[idx], ...payload };
+          saveState();
+          showToast('Đã cập nhật thông tin buổi đánh!', 'success');
+          openSessionDetail(state.sessions[idx].id);
+          return;
+        }
+      }
+
+      const newSession = {
+        id: 'ses-' + Date.now(),
+        status: 'open',
+        hostName: state.isAdminLoggedIn ? 'KAIZ BADMINTON CLUB' : (state.currentUser?.name || 'Thành viên CLB'),
+        hostContact: '0909 151 515 (Admin Kaiz)',
+        players: [],
+        sets: [],
+        expenses: { courtCost: 0, shuttleCost: 0 },
+        createdAt: 'Vừa đăng',
+        ...payload
+      };
+
+      state.sessions.unshift(newSession);
+      state.selectedAdminSessionId = newSession.id;
+      saveState();
+      showToast('🎉 Đã đăng tuyển buổi đánh mới thành công!', 'success');
+      openSessionDetail(newSession.id);
+    }
+
+    // =========================================================================
+    // 12. TAB 4: "TÀI KHOẢN" (ĐĂNG KÝ / ĐĂNG NHẬP THÀNH VIÊN ĐƠN GIẢN)
+    // =========================================================================
+    let accountAuthMode = 'login';
+
+    function renderAccountTab(container) {
+      const user = state.currentUser;
+
+      if (user) {
+        container.innerHTML = `
+          <header class="bg-[#F7F6F2] px-4 pb-2 safe-top-header">
+            <h1 class="text-[20px] font-extrabold text-[#1C1C1E]">Tài khoản thành viên</h1>
+          </header>
+
+          <div class="p-4 space-y-4">
+            <div class="bg-white rounded-[24px] border border-[#ECEAE4] p-5 shadow-card">
+              <div class="flex items-center gap-3.5 mb-4">
+                <div class="w-16 h-16 rounded-2xl bg-[#F36523] text-white text-[20px] font-extrabold flex items-center justify-center shadow-sm">
+                  ${escapeHtml(user.name.slice(0, 2).toUpperCase())}
+                </div>
+                <div>
+                  <h2 class="text-[18px] font-extrabold text-[#1C1C1E]">${escapeHtml(user.name)}</h2>
+                  <p class="text-[12.5px] text-[#71717A]">SĐT/Zalo: ${escapeHtml(user.phone)} · ${user.gender}</p>
+                  <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#1C1C1E] text-white text-[11px] font-bold">
+                    Trình độ: ${user.level}
+                  </span>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-[#ECEAE4] space-y-3">
+                <div>
+                  <label class="block text-[12px] font-bold text-[#71717A] mb-1.5">Cập nhật trình độ tự khai</label>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${['Newbie', 'Y', 'TBY', 'TB-', 'TB', 'TB+', 'K', 'K+'].map(lvl => `
+                      <button onclick="updateCurrentUserLevel('${lvl}')" class="px-3 py-1.5 rounded-full text-[12px] font-bold border ${user.level === lvl ? 'bg-[#F36523] text-white border-[#F36523]' : 'bg-[#F7F6F2] text-[#1C1C1E] border-[#ECEAE4]'}">
+                        ${lvl}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="logoutMember()" class="w-full py-3.5 rounded-full bg-white border border-[#ECEAE4] text-[#DC2626] font-extrabold text-[14px] shadow-card">
+              Đăng xuất tài khoản
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <header class="bg-[#F7F6F2] px-4 pb-2 safe-top-header">
+          <h1 class="text-[20px] font-extrabold text-[#1C1C1E]">Tài khoản</h1>
+          <p class="text-[12.5px] text-[#71717A]">Đăng nhập để tự động điền thông tin khi đặt chỗ giữ slot</p>
+        </header>
+
+        <div class="p-4">
+          <div class="bg-white rounded-[26px] border border-[#ECEAE4] p-5 shadow-card">
+            <div class="bg-[#F7F6F2] p-1 rounded-full grid grid-cols-2 mb-5">
+              <button onclick="accountAuthMode='login'; renderCurrentTab()" class="py-2 rounded-full text-[13px] font-extrabold ${accountAuthMode === 'login' ? 'bg-[#1C1C1E] text-white' : 'text-[#71717A]'}">Đăng nhập</button>
+              <button onclick="accountAuthMode='register'; renderCurrentTab()" class="py-2 rounded-full text-[13px] font-extrabold ${accountAuthMode === 'register' ? 'bg-[#1C1C1E] text-white' : 'text-[#71717A]'}">Đăng ký mới</button>
+            </div>
+
+            ${accountAuthMode === 'login' ? `
+              <form onsubmit="event.preventDefault(); submitMemberLogin()" class="space-y-3.5">
+                <div>
+                  <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1">Tên đăng nhập / Số điện thoại Zalo</label>
+                  <input id="mem-login-phone" type="text" placeholder="VD: 0901234567" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[14px] font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1">Mật khẩu</label>
+                  <input id="mem-login-pass" type="password" placeholder="••••••" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-4 py-3 text-[14px] font-bold" />
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-full bg-[#F36523] text-white font-extrabold text-[15px] shadow-orange mt-2">
+                  Đăng nhập thành viên
+                </button>
+              </form>
+            ` : `
+              <form onsubmit="event.preventDefault(); submitMemberRegister()" class="space-y-3">
+                <div>
+                  <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1">Tên hiển thị trên sân *</label>
+                  <input id="reg-name" type="text" placeholder="VD: Hoàng Phúc" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-4 py-2.5 text-[14px] font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1">Số điện thoại / Zalo *</label>
+                  <input id="reg-phone" type="text" placeholder="VD: 0912345678" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-4 py-2.5 text-[14px] font-bold" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1">Giới tính</label>
+                    <select id="reg-gender" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-3.5 py-2.5 text-[14px] font-bold">
+                      <option value="Nam">Nam</option>
+                      <option value="Nữ">Nữ</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1">Trình độ tự khai</label>
+                    <select id="reg-level" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-3.5 py-2.5 text-[14px] font-bold">
+                      ${['Newbie', 'Y', 'TBY', 'TB-', 'TB', 'TB+', 'K', 'K+'].map(l => `<option value="${l}">${l}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[12px] font-bold uppercase text-[#71717A] mb-1">Mật khẩu *</label>
+                  <input id="reg-pass" type="password" placeholder="Tạo mật khẩu đơn giản" class="w-full bg-[#F7F6F2] border border-[#ECEAE4] rounded-2xl px-4 py-2.5 text-[14px] font-bold" />
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-full bg-[#F36523] text-white font-extrabold text-[15px] shadow-orange mt-2">
+                  Tạo tài khoản ngay
+                </button>
+              </form>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function submitMemberRegister() {
+      const name = (document.getElementById('reg-name')?.value || '').trim();
+      const phone = (document.getElementById('reg-phone')?.value || '').trim();
+      const gender = document.getElementById('reg-gender').value;
+      const level = document.getElementById('reg-level').value;
+      const password = (document.getElementById('reg-pass')?.value || '').trim();
+
+      if (!name || !phone || !password) {
+        showToast('Vui lòng điền đầy đủ Tên, SĐT và Mật khẩu!', 'info');
+        return;
+      }
+      if (state.members.some(m => m.phone.toLowerCase() === phone.toLowerCase())) {
+        showToast('Số điện thoại / Tên đăng nhập này đã tồn tại!', 'info');
+        return;
+      }
+
+      const newMember = {
+        id: 'mem-' + Date.now(),
+        name,
+        phone,
+        gender,
+        level,
+        password
+      };
+
+      state.members.push(newMember);
+      state.currentUser = { id: newMember.id, name, phone, gender, level };
+      saveState();
+      showToast(`Chào mừng ${name} đến với KAIZ BADMINTON CLUB!`, 'success');
+      renderCurrentTab();
+    }
+
+    function submitMemberLogin() {
+      const phone = (document.getElementById('mem-login-phone')?.value || '').trim();
+      const password = (document.getElementById('mem-login-pass')?.value || '').trim();
+      const found = state.members.find(m => m.phone.toLowerCase() === phone.toLowerCase() && m.password === password);
+      if (!found) {
+        showToast('Không tìm thấy tài khoản hoặc sai mật khẩu!', 'info');
+        return;
+      }
+      state.currentUser = {
+        id: found.id,
+        name: found.name,
+        phone: found.phone,
+        gender: found.gender,
+        level: found.level
+      };
+      saveState();
+      showToast(`Xin chào ${found.name}!`, 'success');
+      renderCurrentTab();
+    }
+
+    function updateCurrentUserLevel(lvl) {
+      if (!state.currentUser) return;
+      state.currentUser.level = lvl;
+      const m = state.members.find(item => item.id === state.currentUser.id);
+      if (m) m.level = lvl;
+      saveState();
+      showToast(`Đã cập nhật trình độ thành ${lvl}`, 'success');
+      renderCurrentTab();
+    }
+
+    function logoutMember() {
+      state.currentUser = null;
+      saveState();
+      showToast('Đã đăng xuất tài khoản thành viên');
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // 13. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateBottomNavStyles();
+      updateNavIndicators();
+      renderCurrentTab();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
